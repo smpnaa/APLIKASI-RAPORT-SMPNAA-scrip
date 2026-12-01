@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Input Nilai | SMP Nurul Abror</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink: #1E2A4A;
+      --ink-soft: #2B3A5C;
+      --slate: #475569;
+      --paper: #F7F8FA;
+      --gold: #C9962C;
+      --gold-soft: #F3E4C4;
+      --border: #E2E8F0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--paper);
+      color: #334155;
+      overflow-x: hidden;
+    }
+
+    .font-display { font-family: 'Sora', sans-serif; }
+    .font-mono { font-family: 'IBM Plex Mono', monospace; }
+
+    /* ===== Sidebar ===== */
+    .sidebar-nav {
+      width: 260px;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background: var(--ink);
+      z-index: 1000;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-logo {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      padding-bottom: 16px;
+    }
+    .brand-logo i { color: var(--gold); }
+
+    .user-profile-box {
+      background: rgba(255,255,255,0.06);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 22px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .user-profile-box small { color: rgba(255,255,255,0.55); }
+    .user-profile-box span { color: #ffffff !important; }
+
+    .nav-menu-list { list-style: none; padding: 0; margin: 0; flex-grow: 1; }
+    .nav-menu-item { margin-bottom: 6px; }
+
+    .nav-menu-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      color: rgba(255,255,255,0.65);
+      font-weight: 500;
+      font-size: 0.92rem;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .nav-menu-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-menu-link.active { background: var(--gold); color: var(--ink) !important; font-weight: 600; }
+    .nav-menu-link.active i { color: var(--ink); }
+
+    .btn-logout-side {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.85);
+    }
+    .btn-logout-side:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+    /* ===== Main area ===== */
+    .main-wrapper {
+      margin-left: 260px;
+      padding: 30px;
+      min-height: 100vh;
+      transition: all 0.3s ease;
+    }
+
+    .card-custom {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(30, 42, 74, 0.04);
+      padding: 24px;
+      margin-bottom: 25px;
+    }
+
+    .banner-kerja {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ink);
+      border-radius: 10px;
+    }
+
+    .badge-kerja {
+      background: var(--ink);
+      color: #fff;
+      font-weight: 600;
+    }
+    .badge-kerja.kelas {
+      background: var(--gold-soft);
+      color: var(--ink);
+    }
+
+    .nilai-input {
+      width: 75px !important;
+      text-align: center;
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 6px;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .status-message {
+      margin-top: 15px;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-radius: 8px;
+    }
+
+    .table thead.table-dark th {
+      background-color: var(--ink) !important;
+      border-color: var(--ink);
+    }
+
+    .btn-ink { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .btn-ink:hover { background: var(--ink-soft); border-color: var(--ink-soft); color: #fff; }
+
+    .font-mono-cell { font-family: 'IBM Plex Mono', monospace; }
+
+    @media (max-width: 991px) {
+      .sidebar-nav { width: 100%; height: auto; position: relative; padding: 15px; }
+      .main-wrapper { margin-left: 0; padding: 15px; }
+      .user-profile-box { margin-bottom: 10px; }
+    }
+
+    /* ===== Toast & modal konfirmasi (pengganti alert/confirm) ===== */
+    .toast-app {
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================== -->
+  <!-- SIDEBAR MENU UTAMA                                          -->
+  <!-- ========================================================== -->
+  <div class="sidebar-nav">
+    <div class="brand-logo">
+      <i class="bi bi-shield-check-fill fs-5"></i>
+      <span>SMP NURUL ABROR</span>
+    </div>
+
+    <div class="user-profile-box">
+      <small class="text-muted d-block uppercase fw-bold" style="font-size:0.68rem; letter-spacing: 0.5px;">PENGGUNA AKTIF</small>
+      <span id="infoGuru" class="fw-bold d-block text-truncate" style="font-size: 0.95rem;">Memuat Guru...</span>
+    </div>
+
+    <ul class="nav-menu-list">
+      <li class="nav-menu-item">
+        <a id="menu-input-nilai" class="nav-menu-link active" onclick="kembaliKeInputNilai()">
+          <i class="bi bi-journal-bookmark-fill"></i>
+          <span>Input Nilai Mapel</span>
+        </a>
+      </li>
+      <li class="nav-menu-item">
+        <a id="menu-nilai-harian" class="nav-menu-link" onclick="bukaNilaiHarian()">
+          <i class="bi bi-calendar2-check-fill"></i>
+          <span>Nilai Harian</span>
+        </a>
+      </li>
+      <li class="nav-menu-item">
+        <a id="btn-wali-kelas" class="nav-menu-link d-none" onclick="bukaFormWaliKelas()">
+          <i class="bi bi-person-badge-fill"></i>
+          <span>Menu Wali Kelas</span>
+        </a>
+      </li>
+      <li class="nav-menu-item">
+        <a id="btn-peringkat-kelas" class="nav-menu-link d-none" onclick="bukaPeringkatKelas()">
+          <i class="bi bi-trophy-fill"></i>
+          <span>Peringkat Kelas</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="pt-3 border-top mt-auto" style="border-color: rgba(255,255,255,0.12) !important;">
+      <button onclick="logout()" class="btn btn-logout-side w-100 d-flex align-items-center justify-content-center gap-2 fw-semibold py-2 rounded-3">
+        <i class="bi bi-box-arrow-right"></i> Keluar Aplikasi
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- KONTEN UTAMA                                                -->
+  <!-- ========================================================== -->
+  <div class="main-wrapper">
+
+    <!-- 1. LAYER PEMILIHAN MAPEL & KELAS -->
+    <div id="layer_pemilihan" style="transition: all 0.3s ease;">
+      <div id="form-container">
+        <div class="card card-custom">
+          <h5 class="font-display fw-bold mb-4" style="color: var(--ink);"><i class="bi bi-sliders me-2" style="color: var(--gold);"></i> Silakan Pilih Target Penginputan</h5>
+          <div class="row align-items-end">
+            <div class="col-md-5 mb-3">
+              <label for="mata_pelajaran" class="form-label fw-bold small text-muted">1. PILIH MATA PELAJARAN</label>
+              <select id="mata_pelajaran" class="form-select form-select-lg" style="font-size: 0.95rem;"></select>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="kelas" class="form-label fw-bold small text-muted">2. PILIH KELAS TARGET</label>
+              <select id="kelas" class="form-select form-select-lg" style="font-size: 0.95rem;" aria-label="Pilih Kelas"></select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <button onclick="muatSiswa()" class="btn btn-ink btn-lg w-100 fw-bold d-flex align-items-center justify-content-center gap-2" style="font-size: 0.95rem;">
+                <i class="bi bi-person-lines-fill"></i> Muat Daftar Siswa
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. LAYER RUANG KERJA INPUT NILAI -->
+    <div id="layer_ruang_kerja" style="display: none; transition: all 0.3s ease;">
+      <div class="d-flex justify-content-between align-items-center mb-4 p-3 banner-kerja">
+        <div>
+          <button class="btn btn-sm btn-outline-secondary fw-bold" onclick="kembaliKePemilihan()">
+            <i class="bi bi-arrow-left-circle-fill"></i> Ubah Mapel / Kelas
+          </button>
+        </div>
+        <div class="text-end d-flex gap-2">
+          <span class="badge badge-kerja px-3 py-2 fs-6" id="info_kerja_mapel">-</span>
+          <span class="badge badge-kerja kelas px-3 py-2 fs-6" id="info_kerja_kelas">-</span>
+        </div>
+      </div>
+
+      <div id="cpContainer" class="card card-custom d-none">
+        <label for="capaianUmum" class="form-label fw-bold mb-2" style="color: var(--ink);">
+          <i class="bi bi-clipboard-check me-1"></i> 1. Capaian Kompetensi (CP) Umum Tingkat Ini
+        </label>
+        <textarea class="form-control mb-2" rows="3" id="capaianUmum" placeholder="Contoh: Peserta didik mampu mendemonstrasikan pemahaman konsep dasar..."></textarea>
+        <small class="form-text text-muted"><i class="bi bi-info-circle"></i> CP ini otomatis akan disebar ke kelas paralel setingkat yang Anda ampu.</small>
+      </div>
+
+      <div id="nilaiContainer" class="mb-4"></div>
+
+      <div id="actionContainer" class="d-none">
+        <button onclick="simpan()" class="btn btn-success btn-lg w-100 fw-bold shadow-sm py-3 mb-2">
+          <i class="bi bi-cloud-check-fill me-2 fs-5"></i> SIMPAN DAN KIRIM DATA LENGKAP
+        </button>
+      </div>
+    </div>
+
+    <!-- 2b. LAYER NILAI HARIAN (terpisah dari Input Nilai Mapel, gaya tabel batch) -->
+    <div id="layer-nilai-harian" class="d-none">
+      <div class="card card-custom">
+        <h5 class="font-display fw-bold mb-4" style="color: var(--ink);"><i class="bi bi-calendar2-check-fill me-2" style="color: var(--gold);"></i> Input Nilai Harian (Formatif)</h5>
+        <p class="small text-muted">Catat nilai harian per tanggal untuk seluruh siswa sekaligus. Rata-ratanya otomatis jadi TP1 (UH) di menu Input Nilai Mapel.</p>
+        <div class="row align-items-end">
+          <div class="col-md-5 mb-3">
+            <label class="form-label fw-bold small text-muted">1. MATA PELAJARAN</label>
+            <select id="mapel_harian" class="form-select form-select-lg" style="font-size: 0.95rem;"></select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label fw-bold small text-muted">2. KELAS</label>
+            <select id="kelas_harian" class="form-select form-select-lg" style="font-size: 0.95rem;"></select>
+          </div>
+          <div class="col-md-3 mb-3">
+            <button onclick="muatRiwayatSesiHarian()" class="btn btn-ink btn-lg w-100 fw-bold">
+              <i class="bi bi-search"></i> Buka
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="riwayatSesiContainer"></div>
+
+      <div id="areaInputSesiHarian" class="card card-custom d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="font-display fw-bold mb-0" style="color: var(--ink);"><i class="bi bi-pencil-square me-2" style="color: var(--gold);"></i> <span id="judulSesiHarian">Sesi Penilaian</span></h6>
+          <button type="button" class="btn btn-sm btn-outline-secondary" onclick="tutupAreaInputSesiHarian()"><i class="bi bi-x-lg"></i> Tutup</button>
+        </div>
+        <div class="row align-items-end mb-3">
+          <div class="col-md-4">
+            <label class="form-label fw-bold small text-muted">Tanggal Penilaian / Ulangan</label>
+            <input type="date" id="tanggalSesiHarian" class="form-control form-control-lg">
+          </div>
+        </div>
+        <div id="tabelSesiHarianContainer"></div>
+      </div>
+    </div>
+
+
+    <!-- 3. LAYER WALI KELAS -->
+    <div id="wali-kelas-container" class="card card-custom d-none">
+      <div class="p-3 mb-4 rounded bg-warning-subtle border-start border-4 border-warning d-flex justify-content-between align-items-center">
+        <span class="fw-bold fs-5" style="color: var(--ink);"><i class="bi bi-person-badge-fill"></i> DATA KELOLA WALI KELAS: <span id="judul-kelas-wali" class="text-decoration-underline">-</span></span>
+        <button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="kembaliKeInputNilai()"><i class="bi bi-arrow-left"></i> Menu Utama Guru</button>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover table-bordered align-middle">
+            <thead class="table-dark text-center">
+              <tr>
+                <th rowspan="2" style="width: 5%">No</th>
+                <th rowspan="2" style="width: 25%">Nama Lengkap Siswa</th>
+                <th colspan="3" style="width: 30%">Ketidakhadiran (Absensi Rapor)</th>
+                <th rowspan="2" style="width: 40%">Catatan Wali Kelas / Saran Perkembangan</th>
+              </tr>
+              <tr>
+                <th class="bg-danger text-white" style="font-size:0.8rem">Sakit (S)</th>
+                <th class="bg-warning text-dark" style="font-size:0.8rem">Izin (I)</th>
+                <th class="bg-secondary text-white" style="font-size:0.8rem">Alpa (A)</th>
+              </tr>
+            </thead>
+            <tbody id="body-tabel-walikelas"></tbody>
+          </table>
+        </div>
+        <div class="mt-4">
+          <button type="button" class="btn btn-ink btn-lg w-100 fw-bold py-3 shadow-sm" onclick="simpanDataWaliKelas()">
+            <i class="bi bi-save2-fill me-2"></i> SIMPAN PERUBAHAN DATA WALI KELAS
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. LAYER PERINGKAT KELAS -->
+    <div id="peringkat-kelas-container" class="card card-custom d-none">
+      <div class="p-3 mb-4 rounded bg-success-subtle border-start border-4 border-success d-flex justify-content-between align-items-center">
+        <span class="fw-bold fs-5" style="color: var(--ink);"><i class="bi bi-trophy-fill" style="color: var(--gold);"></i> DAFTAR 10 BESAR PERINGKAT KELAS: <span id="judul-kelas-peringkat" class="text-decoration-underline">-</span></span>
+        <button type="button" class="btn btn-sm btn-success fw-bold" onclick="kembaliKeInputNilai()"><i class="bi bi-arrow-left"></i> Menu Utama Guru</button>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover table-striped table-bordered align-middle">
+            <thead class="table-dark text-center">
+              <tr>
+                <th style="width: 15%">Peringkat</th>
+                <th style="width: 20%">No Induk (NIS)</th>
+                <th style="width: 45%">Nama Lengkap Siswa</th>
+                <th style="width: 20%">Rata-Rata Nilai</th>
+              </tr>
+            </thead>
+            <tbody id="body-tabel-peringkat"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status inline (tetap dipertahankan sebagai banner status, bukan alert) -->
+    <div id="status" class="status-message d-none"></div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- TOAST (pengganti alert()) & MODAL KONFIRMASI (pengganti confirm()) -->
+  <!-- ========================================================== -->
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+    <div id="appToast" class="toast toast-app align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body fw-medium" id="appToastBody">-</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header" style="background: var(--ink); color: #fff;">
+          <h6 class="modal-title font-display fw-bold mb-0">Konfirmasi</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="confirmModalBody">-</div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-ink" id="confirmModalBtnYa">Ya, Lanjutkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+  <script>
+
+    // ==========================================================
+    // 🆕 UTILITAS: toast (pengganti alert) & modal konfirmasi (pengganti confirm)
+    // Ditaruh paling atas supaya bisa dipakai semua fungsi di bawahnya.
+    // ==========================================================
+    function tampilkanToast(pesan, jenis) {
+      const toastEl = document.getElementById("appToast");
+      const bodyEl = document.getElementById("appToastBody");
+      const warnaMap = {
+        success: "text-bg-success",
+        error: "text-bg-danger",
+        warning: "text-bg-warning",
+        info: "text-bg-primary"
+      };
+      toastEl.className = "toast toast-app align-items-center border-0 " + (warnaMap[jenis] || warnaMap.info);
+      bodyEl.textContent = pesan;
+      const toast = bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 4000 });
+      toast.show();
+    }
+
+    function tampilkanKonfirmasi(pesan, onConfirm) {
+      const modalEl = document.getElementById("confirmModal");
+      document.getElementById("confirmModalBody").textContent = pesan;
+      const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+      const btnYa = document.getElementById("confirmModalBtnYa");
+
+      const handler = () => {
+        modal.hide();
+        onConfirm();
+        btnYa.removeEventListener("click", handler);
+      };
+      btnYa.addEventListener("click", handler);
+      modal.show();
+    }
+
+    // ==========================================================
+    // 1. DEKLARASI VARIABEL GLOBAL (ANTI-BENTROK)
+    // ==========================================================
+    var nama = sessionStorage.getItem("nama") || "";
+    var mapel = sessionStorage.getItem("mapel") || "";
+    var rolesRaw = sessionStorage.getItem("roles") || "[]";
+    var waliKelasDi = sessionStorage.getItem("waliKelasDi") || "";
+    var kelasRaw = sessionStorage.getItem("kelas") || "";
+    var listRoles = [];
+
+    try { listRoles = JSON.parse(rolesRaw); } catch(e) { listRoles = []; }
+
+    // ==========================================================
+    // 2. FUNGSI INISIALISASI DROPDOWN MAPEL DAN KELAS
+    // ==========================================================
+    function inisialisasiPilihanKelas() {
+      const namaGuru = sessionStorage.getItem("nama");
+      const mapelGuru = sessionStorage.getItem("mapel") || "";
+      const waliKelasBinaan = sessionStorage.getItem("waliKelasDi") || "";
+      const rolesRawData = sessionStorage.getItem("roles") || "[]";
+
+      if (!namaGuru) {
+        tampilkanToast("Sesi Anda telah berakhir. Silakan login kembali.", "error");
+        setTimeout(logout, 1200);
+        return;
+      }
+
+      document.getElementById("infoGuru").innerText = namaGuru;
+
+      var listRolesArray = [];
+      try { listRolesArray = JSON.parse(rolesRawData); } catch(e) { listRolesArray = []; }
+
+      const apakahWaliKelas = Array.isArray(listRolesArray) && listRolesArray.some(r => String(r).toLowerCase() === 'walikelas');
+      const btnWaliKelas = document.getElementById("btn-wali-kelas");
+      const btnPeringkat = document.getElementById("btn-peringkat-kelas");
+
+      if (waliKelasBinaan) {
+        waliKelasDi = waliKelasBinaan.trim();
+      }
+
+      if (apakahWaliKelas && waliKelasDi) {
+        if (btnWaliKelas) {
+          btnWaliKelas.classList.remove("d-none");
+          btnWaliKelas.querySelector('span').innerText = `Menu Wali Kelas (${waliKelasDi.toUpperCase()})`;
+        }
+        if (btnPeringkat) {
+          btnPeringkat.classList.remove("d-none");
+        }
+      } else {
+        if (btnWaliKelas) btnWaliKelas.classList.add("d-none");
+        if (btnPeringkat) btnPeringkat.classList.add("d-none");
+      }
+
+      const selectMapel = document.getElementById("mata_pelajaran");
+      if (selectMapel) {
+        selectMapel.innerHTML = '<option value="" disabled selected>--- Pilih Mapel ---</option>';
+        const daftarMapel = mapelGuru.split("|");
+        daftarMapel.forEach(mp => {
+          if (mp.trim()) {
+            const opt = document.createElement("option");
+            opt.value = mp.trim();
+            opt.innerText = mp.trim().toUpperCase();
+            selectMapel.appendChild(opt);
+          }
+        });
+        selectMapel.onchange = function() {
+          mapel = this.value;
+          updateDropdownKelasSesuaiMapel();
+        };
+      }
+
+      const selectKelas = document.getElementById("kelas");
+      if (selectKelas) {
+        selectKelas.innerHTML = '<option value="" disabled selected>-- Pilih Mapel Terlebih Dahulu --</option>';
+      }
+    }
+
+    function updateDropdownKelasSesuaiMapel() {
+      const selectMapel = document.getElementById("mata_pelajaran");
+      const selectKelas = document.getElementById("kelas");
+      if (!selectMapel || !selectKelas) return;
+
+      const mapelTerpilih = selectMapel.value;
+      const mapelGuruRaw = sessionStorage.getItem("mapel") || "";
+      const kelasGuruRaw = sessionStorage.getItem("kelas") || "";
+
+      selectKelas.innerHTML = '<option value="" disabled selected>--- Pilih Kelas ---</option>';
+      const daftarMapel = mapelGuruRaw.split("|");
+      const cleanKelasRaw = kelasGuruRaw.replace(/[\[\]\"]/g, "");
+      const daftarKelompokKelas = cleanKelasRaw.split("|");
+      const indeksMapel = daftarMapel.indexOf(mapelTerpilih);
+
+      if (indeksMapel !== -1 && daftarKelompokKelas[indeksMapel]) {
+        const kelasSpesifik = daftarKelompokKelas[indeksMapel].split(",");
+        kelasSpesifik.forEach(k => {
+          const cleanKelas = k.trim();
+          if (cleanKelas) {
+            const opt = document.createElement("option");
+            opt.value = cleanKelas;
+            opt.innerText = cleanKelas.toUpperCase();
+            selectKelas.appendChild(opt);
+          }
+        });
+      } else {
+        const optKosong = document.createElement("option");
+        optKosong.value = "";
+        optKosong.innerText = "Tidak ada kelas untuk mapel ini";
+        selectKelas.appendChild(optKosong);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      inisialisasiPilihanKelas();
+    });
+
+    // ==========================================================
+    // 3. FUNGSI NAVIGASI PINDAH HALAMAN FORM & MENU SIDEBAR
+    // ==========================================================
+    function bukaFormWaliKelas() {
+      if (!waliKelasDi) {
+        tampilkanToast("Data kelas binaan Wali Kelas Anda tidak terdaftar.", "warning");
+        return;
+      }
+
+      document.getElementById("menu-input-nilai").classList.remove("active");
+      document.getElementById("btn-wali-kelas").classList.add("active");
+
+      document.getElementById("layer_pemilihan").style.display = "none";
+      document.getElementById("layer_ruang_kerja").style.display = "none";
+
+      const waliContainer = document.getElementById("wali-kelas-container");
+      const judulWali = document.getElementById("judul-kelas-wali");
+
+      if (waliContainer) waliContainer.classList.remove("d-none");
+      if (judulWali) judulWali.innerText = waliKelasDi.toUpperCase();
+
+      loadDataSiswaWaliKelas(waliKelasDi);
+    }
+
+    function kembaliKeInputNilai() {
+      document.getElementById("menu-input-nilai").classList.add("active");
+      if(document.getElementById("menu-nilai-harian")) document.getElementById("menu-nilai-harian").classList.remove("active");
+      if(document.getElementById("btn-wali-kelas")) document.getElementById("btn-wali-kelas").classList.remove("active");
+      if(document.getElementById("btn-peringkat-kelas")) document.getElementById("btn-peringkat-kelas").classList.remove("active");
+
+      if(document.getElementById("layer-nilai-harian")) document.getElementById("layer-nilai-harian").classList.add("d-none");
+      if(document.getElementById("wali-kelas-container")) document.getElementById("wali-kelas-container").classList.add("d-none");
+      if(document.getElementById("peringkat-kelas-container")) document.getElementById("peringkat-kelas-container").classList.add("d-none");
+
+      if(document.getElementById("layer_ruang_kerja") && document.getElementById("layer_ruang_kerja").style.display === "block") {
+        if(document.getElementById("layer_pemilihan")) document.getElementById("layer_pemilihan").style.display = "none";
+      } else {
+        if(document.getElementById("layer_pemilihan")) document.getElementById("layer_pemilihan").style.display = "block";
+      }
+
+      const btnPeringkat = document.getElementById("btn-peringkat-kelas");
+      if (btnPeringkat && waliKelasDi) {
+        btnPeringkat.classList.remove("d-none");
+      }
+    }
+
+    // 🆕 BARU — buka menu Nilai Harian (terpisah dari Input Nilai Mapel)
+    function bukaNilaiHarian() {
+      document.getElementById("menu-input-nilai").classList.remove("active");
+      document.getElementById("menu-nilai-harian").classList.add("active");
+      if(document.getElementById("btn-wali-kelas")) document.getElementById("btn-wali-kelas").classList.remove("active");
+      if(document.getElementById("btn-peringkat-kelas")) document.getElementById("btn-peringkat-kelas").classList.remove("active");
+
+      document.getElementById("layer_pemilihan").style.display = "none";
+      document.getElementById("layer_ruang_kerja").style.display = "none";
+      if(document.getElementById("wali-kelas-container")) document.getElementById("wali-kelas-container").classList.add("d-none");
+      if(document.getElementById("peringkat-kelas-container")) document.getElementById("peringkat-kelas-container").classList.add("d-none");
+
+      document.getElementById("layer-nilai-harian").classList.remove("d-none");
+      document.getElementById("riwayatSesiContainer").innerHTML = "";
+      document.getElementById("areaInputSesiHarian").classList.add("d-none");
+      isiDropdownMapelKelasHarian();
+    }
+
+    function isiDropdownMapelKelasHarian() {
+      const selectMapel = document.getElementById("mapel_harian");
+      const mapelGuru = sessionStorage.getItem("mapel") || "";
+      selectMapel.innerHTML = '<option value="" disabled selected>--- Pilih Mapel ---</option>';
+      mapelGuru.split("|").forEach(mp => {
+        if (mp.trim()) {
+          const opt = document.createElement("option");
+          opt.value = mp.trim();
+          opt.innerText = mp.trim().toUpperCase();
+          selectMapel.appendChild(opt);
+        }
+      });
+      selectMapel.onchange = updateDropdownKelasHarian;
+      document.getElementById("kelas_harian").innerHTML = '<option value="" disabled selected>-- Pilih Mapel Dulu --</option>';
+    }
+
+    function updateDropdownKelasHarian() {
+      const mapelTerpilih = document.getElementById("mapel_harian").value;
+      const selectKelas = document.getElementById("kelas_harian");
+      const mapelGuruRaw = sessionStorage.getItem("mapel") || "";
+      const kelasGuruRaw = sessionStorage.getItem("kelas") || "";
+      const daftarMapel = mapelGuruRaw.split("|");
+      const cleanKelasRaw = kelasGuruRaw.replace(/[\[\]\"]/g, "");
+      const daftarKelompokKelas = cleanKelasRaw.split("|");
+      const indeksMapel = daftarMapel.indexOf(mapelTerpilih);
+
+      selectKelas.innerHTML = '<option value="" disabled selected>--- Pilih Kelas ---</option>';
+      if (indeksMapel !== -1 && daftarKelompokKelas[indeksMapel]) {
+        daftarKelompokKelas[indeksMapel].split(",").forEach(k => {
+          const cleanKelas = k.trim();
+          if (cleanKelas) {
+            const opt = document.createElement("option");
+            opt.value = cleanKelas;
+            opt.innerText = cleanKelas.toUpperCase();
+            selectKelas.appendChild(opt);
+          }
+        });
+      }
+    }
+
+    // 🆕 BARU — buka riwayat sesi (tanggal-tanggal yang sudah pernah diisi)
+    // untuk mapel+kelas terpilih, plus opsi buat sesi baru
+    function muatRiwayatSesiHarian() {
+      const mapelPilih = document.getElementById("mapel_harian").value;
+      const kelasPilih = document.getElementById("kelas_harian").value;
+      if (!mapelPilih || !kelasPilih) {
+        tampilkanToast("Pilih mata pelajaran dan kelas terlebih dahulu.", "warning");
+        return;
+      }
+      window._mapelHarianAktif = mapelPilih;
+      window._kelasHarianAktif = kelasPilih;
+      document.getElementById("areaInputSesiHarian").classList.add("d-none");
+
+      const container = document.getElementById("riwayatSesiContainer");
+      container.innerHTML = '<div class="text-center p-4"><div class="spinner-border" style="color: var(--ink);" role="status"></div></div>';
+
+      google.script.run.withSuccessHandler(daftarTanggal => {
+        let html = `<div class="card card-custom">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="font-display fw-bold mb-0" style="color: var(--ink);">Riwayat Tanggal Penilaian</h6>
+            <button type="button" class="btn btn-sm btn-ink fw-bold" onclick="bukaSesiHarianBaru()"><i class="bi bi-plus-circle-fill"></i> Sesi Baru</button>
+          </div>`;
+        if (!daftarTanggal || daftarTanggal.length === 0) {
+          html += '<p class="text-muted small mb-0">Belum ada nilai harian yang diisi untuk mapel & kelas ini. Klik "Sesi Baru" untuk mulai.</p>';
+        } else {
+          html += '<div class="d-flex flex-wrap gap-2">';
+          daftarTanggal.forEach(tgl => {
+            html += `<button type="button" class="btn btn-sm btn-outline-secondary" onclick="bukaSesiHarianTanggal('${tgl}')">
+              <i class="bi bi-calendar3"></i> ${formatTanggalIndo(tgl)}
+            </button>`;
+          });
+          html += '</div>';
+        }
+        html += '</div>';
+        container.innerHTML = html;
+      }).getDaftarTanggalHarianKelas(kelasPilih, mapelPilih);
+    }
+
+    function formatTanggalIndo(tgl) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl)) return tgl; // bukan format tanggal, tampilkan apa adanya
+      const bulanIndo = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+      const [y, m, d] = tgl.split("-");
+      return `${Number(d)} ${bulanIndo[Number(m) - 1]} ${y}`;
+    }
+
+    function bukaSesiHarianBaru() {
+      document.getElementById("tanggalSesiHarian").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("tanggalSesiHarian").disabled = false;
+      document.getElementById("judulSesiHarian").innerText = "Sesi Baru";
+      document.getElementById("areaInputSesiHarian").classList.remove("d-none");
+      muatTabelSesiHarian("");
+    }
+
+    function bukaSesiHarianTanggal(tgl) {
+      document.getElementById("tanggalSesiHarian").value = tgl;
+      document.getElementById("tanggalSesiHarian").disabled = true; // sesi lama, tanggal terkunci (biar tidak duplikat)
+      document.getElementById("judulSesiHarian").innerText = "Edit Sesi: " + formatTanggalIndo(tgl);
+      document.getElementById("areaInputSesiHarian").classList.remove("d-none");
+      muatTabelSesiHarian(tgl);
+    }
+
+    function tutupAreaInputSesiHarian() {
+      document.getElementById("areaInputSesiHarian").classList.add("d-none");
+    }
+
+    // Muat tabel semua siswa untuk 1 sesi/tanggal (kosong kalau sesi baru)
+    function muatTabelSesiHarian(sesi) {
+      window._sesiHarianAktif = sesi;
+      const kelasPilih = window._kelasHarianAktif;
+      const mapelPilih = window._mapelHarianAktif;
+      const container = document.getElementById("tabelSesiHarianContainer");
+      container.innerHTML = '<div class="text-center p-4"><div class="spinner-border" style="color: var(--ink);" role="status"></div></div>';
+
+      google.script.run.withSuccessHandler(res => {
+        if (!res.success) {
+          container.innerHTML = `<p class="text-center text-danger p-3">${res.message}</p>`;
+          return;
+        }
+        let html = `<div class="table-responsive" style="border: 1px solid #e2e8f0; border-radius: 10px;">
+          <table class="table table-striped table-hover align-middle mb-0">
+            <thead class="table-dark text-center"><tr><th width="8%">No</th><th>Nama Siswa</th><th width="18%">No Induk</th><th width="18%">Nilai</th></tr></thead>
+            <tbody>`;
+        res.data.forEach((s, i) => {
+          html += `<tr data-noinduk="${s.noInduk}">
+            <td class="text-center fw-medium">${i + 1}</td>
+            <td class="fw-semibold text-dark">${s.nama}</td>
+            <td class="text-center text-muted font-mono-cell">${s.noInduk}</td>
+            <td><input type="number" class="form-control nilai-input m-auto" id="nilaiHarian_${i}" value="${s.nilai}" min="0" max="100"></td>
+          </tr>`;
+        });
+        html += `</tbody></table></div>
+          <button type="button" class="btn btn-success btn-lg w-100 fw-bold mt-3 py-3" onclick="simpanSesiHarianSekarang()">
+            <i class="bi bi-cloud-check-fill me-2"></i> SIMPAN NILAI HARIAN SESI INI
+          </button>`;
+        container.innerHTML = html;
+        sessionStorage.setItem("jumlahSiswaHarian", res.data.length);
+      }).getSiswaHarianBatch(kelasPilih, mapelPilih, sesi);
+    }
+
+    function simpanSesiHarianSekarang() {
+      const tanggal = document.getElementById("tanggalSesiHarian").value;
+      if (!tanggal) {
+        tampilkanToast("Pilih tanggal penilaian terlebih dahulu.", "warning");
+        return;
+      }
+      const jumlah = Number(sessionStorage.getItem("jumlahSiswaHarian"));
+      const nilaiArray = [];
+      for (let i = 0; i < jumlah; i++) {
+        const input = document.getElementById(`nilaiHarian_${i}`);
+        nilaiArray.push(input ? input.value.trim() : "");
+      }
+
+      google.script.run
+        .withSuccessHandler(msg => {
+          tampilkanToast(msg, "success");
+          muatRiwayatSesiHarian();
+        })
+        .withFailureHandler(err => tampilkanToast("Gagal: " + err.message, "error"))
+        .simpanNilaiHarianBatch(window._kelasHarianAktif, window._mapelHarianAktif, tanggal, nilaiArray, sessionStorage.getItem("nama"));
+    }
+
+    function kembaliKePemilihan() {
+      tampilkanKonfirmasi("Pastikan Anda sudah menekan tombol SIMPAN NILAI sebelum kembali. Lanjutkan?", () => {
+        document.getElementById("layer_ruang_kerja").style.display = "none";
+        document.getElementById("layer_pemilihan").style.display = "block";
+      });
+    }
+
+    // ==========================================================
+    // 4. LOGIKA OPERASIONAL INPUT NILAI SISWA & HITUNG OTOMATIS
+    // ==========================================================
+    function muatSiswa() {
+      const kelas = document.getElementById("kelas").value;
+      const statusElement = document.getElementById("status");
+      const cpContainer = document.getElementById("cpContainer");
+      const actionContainer = document.getElementById("actionContainer");
+
+      statusElement.classList.add('d-none');
+      cpContainer.classList.add('d-none');
+      actionContainer.classList.add('d-none');
+
+      if (!kelas) {
+        tampilkanToast("Pilih kelas dulu.", "warning");
+        return;
+      }
+
+      const namaMapel = document.getElementById("mata_pelajaran") ? document.getElementById("mata_pelajaran").options[document.getElementById("mata_pelajaran").selectedIndex].text : "Mapel";
+      const namaKelas = document.getElementById("kelas") ? document.getElementById("kelas").value : "Kelas";
+
+      document.getElementById("info_kerja_mapel").innerText = "📖 " + namaMapel;
+      document.getElementById("info_kerja_kelas").innerText = "🏫 Kelas: " + namaKelas.toUpperCase();
+
+      document.getElementById("layer_pemilihan").style.display = "none";
+      document.getElementById("layer_ruang_kerja").style.display = "block";
+
+      document.getElementById("nilaiContainer").innerHTML = '<div class="text-center p-5"><div class="spinner-border" style="color: var(--ink);" role="status"><span class="visually-hidden">Loading...</span></div><p class="mt-2">Memuat data siswa...</p></div>';
+
+      google.script.run.withSuccessHandler(res => {
+        const cpIndex = res.header.indexOf(`${mapel} Capaian Umum`);
+        if (cpIndex !== -1 && res.data.length > 0 && res.data[0][cpIndex]) {
+          document.getElementById("capaianUmum").value = res.data[0][cpIndex];
+        } else {
+          document.getElementById("capaianUmum").value = "";
+        }
+        // 🆕 Ambil KKM mapel ini sekali saja, dipakai untuk tentukan kapan
+        // kolom Remedial perlu ditampilkan (nilai NR di bawah KKM)
+        google.script.run.withSuccessHandler(kkm => {
+          tampilkanForm(res.data, res.header, kelas, kkm || 0, res.statusSusulan || {});
+          cpContainer.classList.remove('d-none');
+          actionContainer.classList.remove('d-none');
+        }).ambilKkmMapel(mapel);
+      })
+      .withFailureHandler(err => tampilkanToast("ERROR: " + err.message, "error"))
+      .getSiswa(kelas,mapel);
+    }
+
+    function tampilkanForm(data, header, kelas, kkm, statusSusulan) {
+      const container = document.getElementById("nilaiContainer");
+      const tpIndex = {
+        TP1: header.indexOf(`${mapel} TP1`),
+        TP2: header.indexOf(`${mapel} TP2`),
+        TP3: header.indexOf(`${mapel} TP3`),
+        NR:  header.indexOf(`${mapel} NR`),
+        Remedial: header.indexOf(`${mapel} Remedial`),
+      };
+      window._kkmMapelAktif = Number(kkm) || 0;
+      window._statusSusulanAktif = statusSusulan || {};
+
+      const jumlahTP2Terisi = data.filter(row => tpIndex.TP2 !== -1 && row[tpIndex.TP2] !== undefined && row[tpIndex.TP2] !== '').length;
+      const jumlahTP3Terisi = data.filter(row => tpIndex.TP3 !== -1 && row[tpIndex.TP3] !== undefined && row[tpIndex.TP3] !== '').length;
+      const totalSiswaForm = data.length;
+      const semuaLengkapAwal = jumlahTP2Terisi === totalSiswaForm && jumlahTP3Terisi === totalSiswaForm;
+      const jumlahTidakIkut = Object.keys(window._statusSusulanAktif).length;
+
+      container.innerHTML = `
+        <h6 class="font-display fw-bold mt-4 mb-3" style="color: var(--ink);"><i class="bi bi-person-check-fill me-2" style="color: var(--gold);"></i> 2. Input Nilai Siswa per Target Pencapaian (TP)</h6>
+        <p class="small text-muted mb-2"><i class="bi bi-info-circle"></i> Kolom TP1 diisi otomatis dari rata-rata Nilai Harian — kelola di menu <strong>📝 Nilai Harian</strong> di sidebar.</p>
+        <div id="bannerKelengkapan" class="alert ${semuaLengkapAwal ? 'alert-success' : 'alert-warning'} py-2 px-3 mb-2 small fw-semibold">
+          📊 Kelengkapan kelas ini — TP2: <span id="hitungTP2">${jumlahTP2Terisi}</span>/${totalSiswaForm} siswa &nbsp;|&nbsp; TP3: <span id="hitungTP3">${jumlahTP3Terisi}</span>/${totalSiswaForm} siswa
+          ${jumlahTidakIkut > 0 ? `&nbsp;|&nbsp; 🚩 ${jumlahTidakIkut} siswa tidak ikut ujian (menunggu susulan)` : ''}
+        </div>
+        <div class="table-responsive" style="border: 1px solid #e2e8f0; border-radius: 10px;">
+          <table class="table table-striped table-hover align-middle mb-0">
+            <thead class="table-dark text-center">
+              <tr>
+                <th width="5%">No</th>
+                <th>Nama Lengkap</th>
+                <th width="10%">No Induk</th>
+                <th width="12%">TP1 (UH)</th>
+                <th width="13%">TP2 (PTS/UTS)</th>
+                <th width="12%">TP3 (PAS/UAS)</th>
+                <th width="13%" style="background: var(--gold) !important; color: var(--ink) !important;">NR (Nilai Rapor)</th>
+                <th width="14%">Remedial</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.map((row, i) => {
+                const valTP1 = tpIndex.TP1 !== -1 && row[tpIndex.TP1] !== undefined ? row[tpIndex.TP1] : '';
+                const valTP2 = tpIndex.TP2 !== -1 && row[tpIndex.TP2] !== undefined ? row[tpIndex.TP2] : '';
+                const valTP3 = tpIndex.TP3 !== -1 && row[tpIndex.TP3] !== undefined ? row[tpIndex.TP3] : '';
+                const valNR  = tpIndex.NR  !== -1 && row[tpIndex.NR]  !== undefined ? row[tpIndex.NR]  : '';
+                const valRemedial = tpIndex.Remedial !== -1 && row[tpIndex.Remedial] !== undefined ? row[tpIndex.Remedial] : '';
+                const dibawahKkm = window._kkmMapelAktif > 0 && valNR !== '' && Number(valNR) < window._kkmMapelAktif;
+                const noIndukBaris = row[3];
+                return `
+                  <tr data-noinduk="${noIndukBaris}">
+                    <td class="text-center fw-medium">${i + 1}</td>
+                    <td class="fw-semibold text-dark">${row[1]}</td>
+                    <td class="text-center text-muted font-mono-cell">${noIndukBaris}</td>
+                    <td><input type="number" class="form-control nilai-input tp1-field m-auto" id="TP1_${i}" value="${valTP1}" readonly style="cursor:not-allowed; background:#f1f5f9;"></td>
+                    <td id="selTP2_${i}">${renderSelTP(i, 'TP2', valTP2, noIndukBaris)}</td>
+                    <td id="selTP3_${i}">${renderSelTP(i, 'TP3', valTP3, noIndukBaris)}</td>
+                    <td><input type="text" class="form-control nilai-input nr-field fw-bold m-auto" id="NR_${i}" value="${valNR}" readonly style="cursor: not-allowed; background: var(--gold-soft); color: var(--ink);"></td>
+                    <td id="selRemedial_${i}">
+                      ${dibawahKkm
+                        ? `<input type="number" class="form-control nilai-input border-danger m-auto" id="Remedial_${i}" value="${valRemedial}" min="0" max="100" placeholder="-" oninput="tampilkanIndikatorRemedial(${i})">
+                           <small class="text-danger d-block text-center">⚠️ di bawah KKM</small>
+                           <small class="text-success d-block text-center fw-bold ${valRemedial !== '' ? '' : 'd-none'}" id="indikatorRemedial_${i}">${valRemedial !== '' ? '✅ Nilai final (rata-rata): ' + (((Number(valNR)||0) + Number(valRemedial)) / 2).toFixed(2) : ''}</small>`
+                        : `<span class="text-muted d-block text-center">—</span>`
+                      }
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      sessionStorage.setItem("jumlahSiswa", data.length);
+    }
+
+    // 🆕 BARU — render sel TP2/TP3: kotak input biasa, ATAU (kalau siswa sudah
+    // ditandai tidak ikut ujian) badge status + tombol batalkan
+    function renderSelTP(index, jenisTP, nilai, noInduk) {
+      const info = (window._statusSusulanAktif[noInduk] || {})[jenisTP];
+      if (info) {
+        const batasTeks = info.batasWaktu ? `Batas susulan: ${info.batasWaktu}` : `Batas susulan belum diatur admin`;
+        return `
+          <div class="text-center">
+            <span class="badge bg-danger-subtle text-danger border border-danger px-2 py-1 d-block mb-1">🚩 Tidak Ikut Ujian</span>
+            <small class="text-muted d-block mb-1" style="font-size:0.7rem;">${batasTeks}</small>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" style="font-size:0.68rem;" onclick="batalkanTandaiSiswa(${index}, '${noInduk}', '${jenisTP}')">Batalkan</button>
+          </div>
+        `;
+      }
+      return `
+        <input type="number" class="form-control nilai-input m-auto mb-1" id="${jenisTP}_${index}" value="${nilai}" min="0" max="100" oninput="hitungOtomatisNR(${index})">
+        <button type="button" class="btn btn-link btn-sm p-0 d-block mx-auto text-danger" style="font-size:0.68rem; text-decoration:none;" onclick="tandaiSiswaTidakIkut(${index}, '${noInduk}', '${jenisTP}')">🚩 Tidak ikut ujian?</button>
+      `;
+    }
+
+    function tandaiSiswaTidakIkut(index, noInduk, jenisTP) {
+      tampilkanKonfirmasi(`Tandai siswa ini TIDAK IKUT ujian ${jenisTP}? Nilainya akan dikosongkan dan dicatat sebagai "menunggu susulan" — admin akan bisa lihat & atur tenggat waktunya dari Dashboard.`, () => {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res.success) { tampilkanToast(res.message, "warning"); return; }
+            const inputLama = document.getElementById(`${jenisTP}_${index}`);
+            if (inputLama) inputLama.value = "";
+            window._statusSusulanAktif[noInduk] = window._statusSusulanAktif[noInduk] || {};
+            window._statusSusulanAktif[noInduk][jenisTP] = { batasWaktu: "" };
+            document.getElementById(`sel${jenisTP}_${index}`).innerHTML = renderSelTP(index, jenisTP, "", noInduk);
+            hitungOtomatisNR(index);
+            tampilkanToast(res.message, "success");
+          })
+          .withFailureHandler(err => tampilkanToast("Gagal: " + err.message, "error"))
+          .tandaiTidakIkutUjian(noInduk, mapel, jenisTP, sessionStorage.getItem("nama"));
+      });
+    }
+
+    function batalkanTandaiSiswa(index, noInduk, jenisTP) {
+      tampilkanKonfirmasi("Batalkan tanda 'Tidak Ikut Ujian' untuk siswa ini? (Kalau ternyata dia ikut ujian / sudah susulan, isi nilainya langsung saja setelah ini.)", () => {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (window._statusSusulanAktif[noInduk]) delete window._statusSusulanAktif[noInduk][jenisTP];
+            document.getElementById(`sel${jenisTP}_${index}`).innerHTML = renderSelTP(index, jenisTP, "", noInduk);
+            hitungOtomatisNR(index);
+            tampilkanToast("Tanda dibatalkan.", "success");
+          })
+          .withFailureHandler(err => tampilkanToast("Gagal: " + err.message, "error"))
+          .batalkanTandaiTidakIkut(noInduk, mapel, jenisTP);
+      });
+    }
+
+    function hitungOtomatisNR(index) {
+      const elTP1 = document.getElementById(`TP1_${index}`);
+      const elTP2 = document.getElementById(`TP2_${index}`);
+      const elTP3 = document.getElementById(`TP3_${index}`);
+
+      const tp1 = elTP1 ? (parseFloat(elTP1.value) || 0) : 0;
+      const tp2 = elTP2 ? (parseFloat(elTP2.value) || 0) : 0;
+      const tp3 = elTP3 ? (parseFloat(elTP3.value) || 0) : 0;
+
+      const hasilNR = (0.6 * tp1) + (0.2 * tp2) + (0.2 * tp3);
+      const inputNR = document.getElementById(`NR_${index}`);
+
+      const rawTP1 = elTP1 ? elTP1.value : "";
+      const rawTP2 = elTP2 ? elTP2.value : "";
+      const rawTP3 = elTP3 ? elTP3.value : "";
+
+      if (rawTP1 === "" && rawTP2 === "" && rawTP3 === "") {
+        inputNR.value = "";
+      } else {
+        inputNR.value = hasilNR.toFixed(2);
+      }
+
+      refreshHighlightRemedial(index);
+      refreshBannerKelengkapan();
+    }
+
+    // 🆕 BARU — hitung ulang & update banner kelengkapan TP2/TP3 secara real-time
+    function refreshBannerKelengkapan() {
+      const banner = document.getElementById("bannerKelengkapan");
+      if (!banner) return;
+      const jumlah = Number(sessionStorage.getItem("jumlahSiswa")) || 0;
+      let terisiTP2 = 0, terisiTP3 = 0;
+      for (let i = 0; i < jumlah; i++) {
+        const elTP2 = document.getElementById(`TP2_${i}`);
+        const elTP3 = document.getElementById(`TP3_${i}`);
+        if (elTP2 && elTP2.value.trim() !== "") terisiTP2++;
+        if (elTP3 && elTP3.value.trim() !== "") terisiTP3++;
+      }
+      document.getElementById("hitungTP2").innerText = terisiTP2;
+      document.getElementById("hitungTP3").innerText = terisiTP3;
+      const lengkap = terisiTP2 === jumlah && terisiTP3 === jumlah;
+      banner.classList.toggle("alert-success", lengkap);
+      banner.classList.toggle("alert-warning", !lengkap);
+    }
+
+    // 🆕 BARU — cek ulang apakah NR baris ini di bawah KKM, tampilkan/sembunyikan
+    // peringatan "di bawah KKM" di kolom Remedial secara real-time (dipanggil
+    // tiap kali NR berubah, baik karena TP2/TP3 diketik atau TP1 dari harian).
+    // 🆕 BARU — kasih tahu guru secara jelas: nilai remedial ini akan jadi nilai
+    // final yang dipakai (di rapor, legger, & syarat kenaikan kelas) — NR asli
+    // di kolom sebelumnya SENGAJA tidak berubah, itu tetap dicatat sebagai
+    // riwayat capaian awal siswa.
+    function tampilkanIndikatorRemedial(index) {
+      const inputRemedial = document.getElementById(`Remedial_${index}`);
+      const indikator = document.getElementById(`indikatorRemedial_${index}`);
+      if (!inputRemedial || !indikator) return;
+
+      const nilaiRemedial = inputRemedial.value.trim();
+      if (nilaiRemedial === "" || isNaN(nilaiRemedial)) {
+        indikator.classList.add("d-none");
+        return;
+      }
+      // 🆕 DIUBAH — nilai final = rata-rata NR asli + remedial (bukan remedial mentah)
+      const nrAsli = parseFloat(document.getElementById(`NR_${index}`).value) || 0;
+      const nilaiFinal = ((nrAsli + Number(nilaiRemedial)) / 2).toFixed(2);
+      indikator.textContent = `✅ Nilai final (rata-rata): ${nilaiFinal}`;
+      indikator.classList.remove("d-none");
+    }
+
+    function refreshHighlightRemedial(index) {
+      const sel = document.getElementById(`selRemedial_${index}`);
+      if (!sel) return;
+
+      const nr = document.getElementById(`NR_${index}`).value;
+      const kkm = window._kkmMapelAktif || 0;
+      const dibawahKkm = kkm > 0 && nr !== "" && Number(nr) < kkm;
+
+      const inputSudahAda = document.getElementById(`Remedial_${index}`);
+
+      if (dibawahKkm && !inputSudahAda) {
+        // Baru jatuh di bawah KKM & kotaknya belum ada — buat sekarang
+        sel.innerHTML = `<input type="number" class="form-control nilai-input border-danger m-auto" id="Remedial_${index}" min="0" max="100" placeholder="-" oninput="tampilkanIndikatorRemedial(${index})">
+                          <small class="text-danger d-block text-center">⚠️ di bawah KKM</small>
+                          <small class="text-success d-block text-center fw-bold d-none" id="indikatorRemedial_${index}"></small>`;
+      } else if (!dibawahKkm && inputSudahAda) {
+        // Sudah tidak di bawah KKM lagi (misal TP2/TP3 direvisi jadi lulus) — kembalikan ke tanda kosong
+        sel.innerHTML = `<span class="text-muted d-block text-center">—</span>`;
+      }
+      // Kalau dibawahKkm && inputSudahAda: biarkan saja, jangan timpa nilai yang sudah diketik guru
+    }
+
+    // ==========================================================
+    // 🆕 BARU — MODAL KELOLA NILAI HARIAN (per siswa, tambah/edit/hapus kapan saja)
+    // ==========================================================
+    function bukaModalHarian(index, noInduk, namaSiswa) {
+      window._harianAktifIndex = index;
+      window._harianAktifNoInduk = noInduk;
+      document.getElementById("harianNamaSiswa").innerText = namaSiswa;
+      document.getElementById("harianInputBaru").value = "";
+
+      const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById("modalHarian"));
+      modal.show();
+      muatDaftarHarianModal();
+    }
+
+    function muatDaftarHarianModal() {
+      const noInduk = window._harianAktifNoInduk;
+      const listEl = document.getElementById("harianDaftarList");
+      listEl.innerHTML = '<p class="text-muted text-center small">Memuat...</p>';
+
+      google.script.run.withSuccessHandler(res => {
+        if (!res.success) {
+          listEl.innerHTML = `<p class="text-danger text-center small">${res.message}</p>`;
+          return;
+        }
+        document.getElementById("harianRataRata").innerText = res.rataRata;
+
+        // 🆕 sinkronkan juga ke baris tabel "Nilai Harian" di belakang modal
+        const selJmlSesi = document.getElementById(`jmlSesi-${window._harianAktifIndex}`);
+        if (selJmlSesi) selJmlSesi.innerText = res.daftarHarian.length;
+
+        if (res.daftarHarian.length === 0) {
+          listEl.innerHTML = '<p class="text-muted text-center small">Belum ada nilai harian yang diisi.</p>';
+        } else {
+          listEl.innerHTML = res.daftarHarian.map(h => `
+            <div class="d-flex align-items-center gap-2 mb-2 p-2 rounded" style="background:#f8fafc;">
+              <span class="fw-bold small flex-shrink-0" style="width:70px;">${h.jenis.replace("Harian", "Sesi ke-")}</span>
+              <input type="number" class="form-control form-control-sm font-mono-cell" value="${h.nilai}" min="0" max="100"
+                     onchange="ubahHarianModal('${h.jenis}', this.value)">
+              <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" onclick="hapusHarianModal('${h.jenis}')">
+                <i class="bi bi-trash3-fill"></i>
+              </button>
+            </div>
+          `).join('');
+        }
+      }).ambilNilaiHarianSiswa(noInduk, window._mapelHarianAktif);
+    }
+
+    // Setelah tambah/ubah/hapus, sinkronkan Jumlah Sesi & Rata-Rata di baris
+    // tabel "Nilai Harian" + muat ulang daftar di dalam modal
+    function sinkronkanHarianKeForm(hasil) {
+      if (!hasil || !hasil.success) {
+        tampilkanToast(hasil && hasil.message ? hasil.message : "Gagal memproses nilai harian.", "error");
+        return;
+      }
+      const index = window._harianAktifIndex;
+      const selRataRata = document.getElementById(`rataRata-${index}`);
+      if (selRataRata && hasil.tp1Baru !== undefined) {
+        selRataRata.innerText = hasil.tp1Baru;
+      }
+      muatDaftarHarianModal();
+    }
+
+    function tambahHarianModal() {
+      const nilai = document.getElementById("harianInputBaru").value.trim();
+      if (nilai === "" || isNaN(nilai) || Number(nilai) < 0 || Number(nilai) > 100) {
+        tampilkanToast("Isi nilai harian dengan angka 0-100 terlebih dahulu.", "warning");
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(res => {
+          document.getElementById("harianInputBaru").value = "";
+          sinkronkanHarianKeForm(res);
+        })
+        .withFailureHandler(err => tampilkanToast("Gagal: " + err.message, "error"))
+        .tambahNilaiHarian(window._harianAktifNoInduk, window._mapelHarianAktif, Number(nilai), sessionStorage.getItem("nama"));
+    }
+
+    function ubahHarianModal(jenisHarian, nilaiBaru) {
+      if (nilaiBaru === "" || isNaN(nilaiBaru) || Number(nilaiBaru) < 0 || Number(nilaiBaru) > 100) {
+        tampilkanToast("Nilai harus angka 0-100.", "warning");
+        muatDaftarHarianModal();
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(sinkronkanHarianKeForm)
+        .withFailureHandler(err => tampilkanToast("Gagal: " + err.message, "error"))
+        .editNilaiHarian(window._harianAktifNoInduk, window._mapelHarianAktif, jenisHarian, Number(nilaiBaru), sessionStorage.getItem("nama"));
+    }
+
+    function hapusHarianModal(jenisHarian) {
+      tampilkanKonfirmasi(`Hapus nilai ${jenisHarian.replace("Harian", "Sesi ke-")}?`, () => {
+        google.script.run
+          .withSuccessHandler(sinkronkanHarianKeForm)
+          .withFailureHandler(err => tampilkanToast("Gagal: " + err.message, "error"))
+          .hapusNilaiHarian(window._harianAktifNoInduk, window._mapelHarianAktif, jenisHarian, sessionStorage.getItem("nama"));
+      });
+    }
+
+    // ==========================================================
+    // 5. FUNGSI SIMPAN DATA NILAI DAN DISTRIBUSI CP MULTI-MAPEL
+    // ==========================================================
+    function simpan() {
+      const kelasAktif = document.getElementById("kelas").value;
+      const jumlah = Number(sessionStorage.getItem("jumlahSiswa"));
+      const capaianUmum = document.getElementById("capaianUmum").value.trim();
+      const semuaTP = ['TP1', 'TP2', 'TP3', 'NR'];
+      // 🆕 TP1 dikecualikan dari pengecekan — otomatis dari rata-rata nilai harian.
+      const tpDicek = ['TP2', 'TP3'];
+      let nilaiData = {};
+      const statusElement = document.getElementById("status");
+      const daftarBelumLengkap = []; // 🆕 kumpulkan nama siswa yang belum lengkap
+
+      statusElement.classList.add('d-none');
+
+      semuaTP.forEach(tp => {
+        nilaiData[tp] = [];
+        for (let i = 0; i < jumlah; i++) {
+          const input = document.getElementById(`${tp}_${i}`);
+          if (!input) {
+            // 🆕 PENTING: tetap isi placeholder kosong (JANGAN continue tanpa push),
+            // supaya posisi array tetap sejajar 1:1 dengan urutan siswa di kelas.
+            // Kalau di-skip total, semua siswa SETELAHNYA bisa nilainya nyasar
+            // ke siswa yang salah saat disimpan (backend mencocokkan berdasarkan
+            // posisi index, bukan No Induk).
+            nilaiData[tp].push("");
+            continue;
+          }
+          const nilai = input.value.trim();
+
+          if (tpDicek.includes(tp)) {
+            const kosong = nilai === "";
+            const tidakValid = !kosong && (isNaN(nilai) || Number(nilai) < 0 || Number(nilai) > 100);
+
+            input.classList.remove("is-invalid", "border-warning");
+            if (tidakValid) {
+              input.classList.add("is-invalid"); // merah: diisi tapi salah format
+            } else if (kosong) {
+              input.classList.add("border-warning"); // oranye: belum diisi (bukan error)
+              const namaSiswa = document.querySelectorAll(`#nilaiContainer tbody tr`)[i]?.children[1]?.innerText;
+              if (namaSiswa && !daftarBelumLengkap.includes(namaSiswa)) daftarBelumLengkap.push(namaSiswa);
+            }
+          }
+          nilaiData[tp].push(nilai);
+        }
+      });
+
+      if (capaianUmum === "") {
+        tampilkanToast("Kolom Capaian Kompetensi Umum wajib diisi.", "warning");
+        document.getElementById("capaianUmum").classList.add("is-invalid");
+        return;
+      } else {
+        document.getElementById("capaianUmum").classList.remove("is-invalid");
+      }
+
+      // 🆕 BARU — tidak lagi memblokir. Kalau ada yang kosong, tanya dulu lewat
+      // modal apakah tetap mau disimpan sebagian, atau batal untuk dilengkapi dulu.
+      if (daftarBelumLengkap.length > 0) {
+        const daftarTampil = daftarBelumLengkap.length <= 5
+          ? daftarBelumLengkap.join(", ")
+          : daftarBelumLengkap.slice(0, 5).join(", ") + `, dan ${daftarBelumLengkap.length - 5} siswa lainnya`;
+
+        tampilkanKonfirmasi(
+          `⚠️ Ada ${daftarBelumLengkap.length} siswa yang nilai TP2/TP3-nya belum lengkap (${daftarTampil}). Tetap simpan sekarang? Kamu bisa lengkapi sisanya nanti.`,
+          () => prosesSimpanNilai(kelasAktif, mapelTerpilih_ambil(), capaianUmum, nilaiData, semuaTP)
+        );
+        return;
+      }
+
+      prosesSimpanNilai(kelasAktif, mapelTerpilih_ambil(), capaianUmum, nilaiData, semuaTP);
+    }
+
+    function mapelTerpilih_ambil() {
+      return document.getElementById("mata_pelajaran").value;
+    }
+
+    // 🆕 BARU — logika simpan sesungguhnya, dipisah supaya bisa dipanggil
+    // langsung (kalau lengkap) atau lewat konfirmasi dulu (kalau ada yang kosong)
+    function prosesSimpanNilai(kelasAktif, mapelTerpilih, capaianUmum, nilaiData, semuaTP) {
+      const statusElement = document.getElementById("status");
+      statusElement.innerText = "💾 Menyimpan Data Nilai & Mendistribusikan CP ke kelas paralel yang diampu...";
+      statusElement.className = "status-message bg-warning text-dark";
+      statusElement.classList.remove('d-none');
+
+      const mapelGuruRaw = sessionStorage.getItem("mapel") || "";
+      const kelasGuruRaw = sessionStorage.getItem("kelas") || "";
+
+      const daftarMapel = mapelGuruRaw.split("|");
+      const cleanKelasRaw = kelasGuruRaw.replace(/[\[\]\"]/g, "");
+      const daftarKelompokKelas = cleanKelasRaw.split("|");
+      const indeksMapel = daftarMapel.indexOf(mapelTerpilih);
+      let listKelasTujuanCP = [kelasAktif];
+
+      if (indeksMapel !== -1 && daftarKelompokKelas[indeksMapel]) {
+        listKelasTujuanCP = daftarKelompokKelas[indeksMapel].split(",").map(k => k.trim());
+      }
+
+      let suksesCount = 0;
+      const totalPanggilan = semuaTP.length + 1;
+
+      const successHandler = (pesan) => {
+        suksesCount++;
+        if (suksesCount === totalPanggilan) {
+          statusElement.innerText = "✅ Sukses! Data Nilai tersimpan di kelas aktif & CP berhasil terdistribusi ke seluruh kelas paralel binaan Anda (" + listKelasTujuanCP.join(", ").toUpperCase() + ").";
+          statusElement.className = "status-message bg-success text-white";
+          document.getElementById("nilaiContainer").innerHTML = "";
+          document.getElementById("cpContainer").classList.add('d-none');
+          document.getElementById("actionContainer").classList.add('d-none');
+          document.getElementById("kelas").value = "";
+        }
+      };
+
+      const failureHandler = (error) => {
+        statusElement.innerText = `❌ Gagal menyimpan data: ${error.message || error}`;
+        statusElement.className = "status-message bg-danger text-white";
+      };
+
+      semuaTP.forEach(tp => {
+        google.script.run
+          .withSuccessHandler(successHandler)
+          .withFailureHandler(failureHandler)
+          .simpanNilai(kelasAktif, mapelTerpilih, tp, nilaiData[tp], sessionStorage.getItem("nama"));
+      });
+
+      google.script.run
+        .withSuccessHandler(successHandler)
+        .withFailureHandler(failureHandler)
+        .simpanCapaianUmum(kelasAktif, mapelTerpilih, capaianUmum, sessionStorage.getItem("nama"));
+
+      // 🆕 BARU — kirim nilai Remedial yang terisi (opsional, tidak ikut hitungan
+      // sukses di atas karena sifatnya tambahan/tidak wajib per siswa)
+      for (let i = 0; i < jumlah; i++) {
+        const inputRemedial = document.getElementById(`Remedial_${i}`);
+        if (!inputRemedial) continue;
+        const nilaiRemedial = inputRemedial.value.trim();
+        if (nilaiRemedial === "") continue;
+
+        const row = inputRemedial.closest("tr");
+        const noIndukSiswa = row ? row.getAttribute("data-noinduk") : null;
+        if (!noIndukSiswa) continue;
+
+        google.script.run
+          .withSuccessHandler(msg => console.log(msg))
+          .withFailureHandler(err => tampilkanToast("Gagal simpan remedial: " + err.message, "error"))
+          .simpanRemedial(noIndukSiswa, mapelTerpilih, Number(nilaiRemedial), sessionStorage.getItem("nama"));
+      }
+    }
+
+    // ==========================================================
+    // 6. FUNGSI RUANG WALI KELAS (ABSENSI & CATATAN)
+    // ==========================================================
+    function loadDataSiswaWaliKelas(kelasBinaan) {
+      document.getElementById("body-tabel-walikelas").innerHTML = '<tr><td colspan="6" class="text-center p-3"><div class="spinner-border text-warning" role="status"></div><p class="mt-2">Memeriksa database & memuat data kelas binaan...</p></td></tr>';
+
+      google.script.run.withSuccessHandler(res => {
+        if (!res.success) {
+          tampilkanToast(res.message, "error");
+          return;
+        }
+
+        const idxSakit = res.header.indexOf("Sakit");
+        const idxIzin  = res.header.indexOf("Izin");
+        const idxAlpa  = res.header.indexOf("Alpa");
+        const idxCatatan = res.header.indexOf("Catatan Wali Kelas");
+
+        const tbody = document.getElementById("body-tabel-walikelas");
+        tbody.innerHTML = "";
+
+        if (res.data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center p-3">Tidak ada data siswa di kelas ini.</td></tr>';
+          return;
+        }
+
+        sessionStorage.setItem("jumlahSiswaWali", res.data.length);
+
+        res.data.forEach((row, i) => {
+          const valSakit = (idxSakit !== -1 && row[idxSakit] !== undefined) ? row[idxSakit] : '';
+          const valIzin  = (idxIzin !== -1 && row[idxIzin] !== undefined) ? row[idxIzin] : '';
+          const valAlpa  = (idxAlpa !== -1 && row[idxAlpa] !== undefined) ? row[idxAlpa] : '';
+          const valCatatan = (idxCatatan !== -1 && row[idxCatatan] !== undefined) ? row[idxCatatan] : '';
+
+          tbody.innerHTML += `
+            <tr data-noinduk="${row[3]}">
+              <td class="text-center align-middle">${i + 1}</td>
+              <td class="fw-medium align-middle">${row[1]}</td>
+              <td><input type="number" class="form-control text-center font-mono-cell" id="Sakit_${i}" value="${valSakit}" min="0" max="50"></td>
+              <td><input type="number" class="form-control text-center font-mono-cell" id="Izin_${i}" value="${valIzin}" min="0" max="50"></td>
+              <td><input type="number" class="form-control text-center font-mono-cell" id="Alpa_${i}" value="${valAlpa}" min="0" max="50"></td>
+              <td><textarea class="form-control" id="CatatanWali_${i}" rows="1" placeholder="Tulis catatan...">${valCatatan}</textarea></td>
+            </tr>
+          `;
+        });
+      }).getSiswaWaliKelas(kelasBinaan);
+    }
+
+    function simpanDataWaliKelas() {
+      const jumlahSiswa = Number(sessionStorage.getItem("jumlahSiswaWali"));
+      const statusElement = document.getElementById("status");
+
+      if (!jumlahSiswa || jumlahSiswa === 0) {
+          tampilkanToast("Tidak ada data siswa untuk disimpan.", "warning");
+          return;
+      }
+
+      const namaKelasAktif = waliKelasDi;
+      let arrayDataAbsensi = [];
+
+      let adaNilaiTidakValid = false;
+
+      for (let i = 0; i < jumlahSiswa; i++) {
+        const inputSakit = document.getElementById(`Sakit_${i}`);
+        if (!inputSakit) continue;
+
+        const row = inputSakit.closest("tr");
+        const noIndukSiswa = row.getAttribute("data-noinduk");
+        if (!noIndukSiswa) continue;
+
+        const sakit = inputSakit.value.trim() || 0;
+        const izin = document.getElementById(`Izin_${i}`).value.trim() || 0;
+        const alpa = document.getElementById(`Alpa_${i}`).value.trim() || 0;
+
+        [sakit, izin, alpa].forEach(nilai => {
+          if (Number(nilai) < 0 || Number(nilai) > 50) adaNilaiTidakValid = true;
+        });
+
+        arrayDataAbsensi.push({
+          noInduk: noIndukSiswa,
+          sakit: sakit,
+          izin: izin,
+          alpa: alpa,
+          catatan: document.getElementById(`CatatanWali_${i}`).value.trim() || ""
+        });
+      }
+
+      if (adaNilaiTidakValid) {
+        tampilkanToast("Ada nilai Sakit/Izin/Alpa yang tidak wajar (harus 0-50). Mohon dicek kembali sebelum menyimpan.", "warning");
+        return;
+      }
+
+      statusElement.classList.remove('d-none');
+      statusElement.innerText = "💾 Sedang menyimpan database Absensi dan Catatan Wali Kelas...";
+      statusElement.className = "status-message bg-warning text-dark";
+
+      google.script.run
+        .withSuccessHandler((pesanSukses) => {
+          statusElement.innerText = "✅ " + pesanSukses;
+          statusElement.className = "status-message bg-success text-white";
+          loadDataSiswaWaliKelas(waliKelasDi);
+        })
+        .withFailureHandler((err) => {
+          statusElement.innerText = "❌ Gagal Menyimpan: " + err.message;
+          statusElement.className = "status-message bg-danger text-white";
+        })
+        .backendSimpanAbsensiWaliKelas(namaKelasAktif, arrayDataAbsensi, sessionStorage.getItem("nama"));
+    }
+
+    // ==========================================================
+    // 7. FUNGSI WINDOW POP-UP UNTUK CETAK RAPOR SISWA
+    // (catatan: tombol pemicunya sudah dihapus dari tampilan wali kelas —
+    //  cetak rapor kini eksklusif dari Admin Dashboard. Fungsi ini dibiarkan
+    //  ada untuk kompatibilitas, tidak dipanggil dari mana pun di file ini.)
+    // ==========================================================
+    function aksiCetakRaporSiswa(kelas, noInduk) {
+      if (!kelas || !noInduk) {
+        tampilkanToast("Gagal mencetak: Data kelas atau No Induk kosong.", "error");
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(urlAplikasi) {
+          if (!urlAplikasi) {
+            tampilkanToast("Gagal mendapatkan URL Aplikasi dari backend.", "error");
+            return;
+          }
+          var urlCetak = urlAplikasi + "?page=cetak&kelas=" + encodeURIComponent(kelas) + "&nis=" + encodeURIComponent(noInduk);
+          window.open(urlCetak, '_blank');
+        })
+        .withFailureHandler(function(err) {
+          tampilkanToast("Gagal memanggil fungsi backend: " + err.message, "error");
+        })
+        .getUrlAplikasiWeb();
+    }
+
+    // ==========================================================
+    // 8. FUNGSI KELUAR / LOGOUT SISTEM
+    // ==========================================================
+    function logout() {
+      tampilkanKonfirmasi("Apakah Anda yakin ingin keluar dari aplikasi? Sesi Anda akan dihapus.", () => {
+        sessionStorage.clear();
+        google.script.run.withSuccessHandler(function(html) {
+          document.open();
+          document.write(html);
+          document.close();
+        }).loadLogin();
+      });
+    }
+
+    // ==========================================================
+    // 9. PERINGKAT KELAS (KHUSUS WALI KELAS)
+    // ==========================================================
+    function bukaPeringkatKelas() {
+      if (!waliKelasDi) {
+        tampilkanToast("Data kelas binaan Wali Kelas Anda tidak terdaftar.", "warning");
+        return;
+      }
+
+      document.getElementById("menu-input-nilai").classList.remove("active");
+      if(document.getElementById("btn-wali-kelas")) document.getElementById("btn-wali-kelas").classList.remove("active");
+      document.getElementById("btn-peringkat-kelas").classList.add("active");
+
+      document.getElementById("layer_pemilihan").style.display = "none";
+      document.getElementById("layer_ruang_kerja").style.display = "none";
+      if(document.getElementById("wali-kelas-container")) document.getElementById("wali-kelas-container").classList.add("d-none");
+
+      const peringkatContainer = document.getElementById("peringkat-kelas-container");
+      if (peringkatContainer) peringkatContainer.classList.remove("d-none");
+      document.getElementById("judul-kelas-peringkat").innerText = waliKelasDi.toUpperCase();
+
+      loadDataPeringkatKelas(waliKelasDi);
+    }
+
+    function loadDataPeringkatKelas(kelasBinaan) {
+      document.getElementById("body-tabel-peringkat").innerHTML = '<tr><td colspan="4" class="text-center p-3"><div class="spinner-border text-success" role="status"></div><p class="mt-2">Menyusun peringkat kelas 10 besar...</p></td></tr>';
+
+      google.script.run.withSuccessHandler(res => {
+        const tbody = document.getElementById("body-tabel-peringkat");
+        tbody.innerHTML = "";
+
+        if (!res.success || res.data.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" class="text-center p-3 text-muted">${res.message || 'Belum ada data nilai.'}</td></tr>`;
+          return;
+        }
+
+        res.data.forEach((siswa, index) => {
+          let badgeJuara = index + 1;
+          if(index === 0) badgeJuara = '🥇 Juara 1';
+          if(index === 1) badgeJuara = '🥈 Juara 2';
+          if(index === 2) badgeJuara = '🥉 Juara 3';
+
+          tbody.innerHTML += `
+            <tr class="${index < 3 ? 'table-warning fw-bold' : ''}">
+              <td class="text-center">${badgeJuara}</td>
+              <td class="text-center text-muted font-mono-cell">${siswa.nis}</td>
+              <td class="text-dark">${siswa.nama}</td>
+              <td class="text-center fw-bold font-mono-cell" style="color: var(--ink);">${siswa.skor.toFixed(2)}</td>
+            </tr>
+          `;
+        });
+      }).getPeringkatKelas(kelasBinaan);
+    }
+
+  </script>
+</body>
+</html>

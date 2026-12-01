@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4;
+      margin: 10mm;
+    }
+    :root {
+      --ink: #1E2A4A;
+      --gold: #C9962C;
+      --gold-soft: #F3E4C4;
+    }
+    body { font-family: 'Inter', sans-serif; background: #eef0f4; color: #111827; font-size: 13.5px; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; color-adjust: exact; }
+    .font-display { font-family: 'Sora', sans-serif; }
+    .font-mono { font-family: 'IBM Plex Mono', monospace; }
+
+    .kertas-rapor { width: 210mm; min-height: 297mm; padding: 20mm; margin: 20px auto; background: white; border-radius: 4px; box-shadow: 0 10px 40px rgba(30,42,74,0.12); box-sizing: border-box; }
+    .tabel-rapor th, .tabel-rapor td { border: 1px solid #000 !important; padding: 6px 10px; vertical-align: middle; }
+    .tabel-rapor thead th { background: var(--gold-soft) !important; color: var(--ink); }
+    .tabel-info td { padding: 3px 5px; font-weight: 600; }
+    .garis-tebal { border-top: 3px solid var(--ink); margin-top: 5px; }
+    .nilai-akhir { color: var(--ink); font-family: 'IBM Plex Mono', monospace; }
+
+    .toolbar-cetak {
+      max-width: 210mm; margin: 16px auto 0; padding: 0 4px;
+      display: flex; gap: 10px; justify-content: center;
+    }
+    .btn-toolbar { border-radius: 8px; font-weight: 600; padding: 10px 22px; border: none; }
+    .btn-toolbar-primary { background: var(--ink); color: #fff; }
+    .btn-toolbar-primary:hover { background: #2B3A5C; color: #fff; }
+    .btn-toolbar-secondary { background: #fff; color: var(--ink); border: 1px solid #cbd5e1; }
+    .btn-toolbar-secondary:hover { background: #f1f5f9; }
+
+    #banner-catatan {
+      max-width: 210mm; margin: 14px auto 0; padding: 12px 18px; border-radius: 8px;
+      font-weight: 600; font-size: 0.9rem; display: none;
+    }
+    #banner-catatan.error { background: #fee2e2; color: #b91c1c; display: block; }
+    #banner-catatan.info { background: #dbeafe; color: #1d4ed8; display: block; }
+
+    @media print {
+      body { background: none; }
+      .kertas-rapor { border: none; box-shadow: none; padding: 0; margin: 0; width: 100%; min-height: auto; page-break-after: always; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar-cetak no-print">
+    <button class="btn-toolbar btn-toolbar-primary" onclick="window.print()">
+      🖨️ Cetak ke Kertas / Simpan PDF
+    </button>
+    <button class="btn-toolbar btn-toolbar-secondary" onclick="aksiTutupHalaman()">
+      ❌ Tutup Halaman
+    </button>
+  </div>
+
+  <div id="banner-catatan" class="no-print"></div>
+
+  <div class="kertas-rapor">
+    <div class="d-flex align-items-center justify-content-center border-bottom pb-3 mb-4">
+      <img src="https://lh3.googleusercontent.com/d/1tqe01ZuSqrlbrcy6wa7xzqAVvLyH8xQ3" alt="Logo Sekolah" style="width: 80px; height: 80px; margin-right: 20px;">
+      <div class="text-center text-uppercase fw-bold mb-4">
+        <h5 class="font-display" style="color: var(--ink);">RAPOR PESERTA DIDIK <br> SMP NURUL ABROR AL-ROBBANIYIN</h5>
+        <p class="mb-0 text-muted">Alasbuluh Wongsorejo Banyuwangi</p>
+      </div>
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-6">
+        <table class="tabel-info w-100">
+          <tr><td width="35%">Nama Siswa</td><td width="5%">:</td><td id="lblNama">-</td></tr>
+          <tr><td>No. Induk / NISN</td><td>:</td><td id="lblNis" class="font-mono">-</td></tr>
+        </table>
+      </div>
+      <div class="col-6">
+        <table class="tabel-info w-100">
+          <tr><td width="40%">Kelas</td><td width="5%">:</td><td id="lblKelas">-</td></tr>
+          <tr><td>Fase / Semester</td><td>:</td><td><span id="txt_fase">-</span> / <span id="txt_semester">-</span></td></tr>
+          <tr><td>Tahun Pelajaran</td><td>:</td><td><span id="txt_tahun">-</span></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="garis-tebal mb-3"></div>
+
+    <table class="table table-bordered tabel-rapor w-100">
+      <thead class="text-center fw-bold">
+        <tr>
+          <th width="5%">No</th>
+          <th width="30%">Mata Pelajaran</th>
+          <th width="15%">Nilai Akhir (NR)</th>
+          <th width="50%">Capaian Kompetensi</th>
+        </tr>
+      </thead>
+      <tbody id="tabelNilaiBody">
+      </tbody>
+    </table>
+
+    <div class="row mt-4">
+      <div class="col-5">
+        <table class="table table-bordered tabel-rapor w-100">
+          <thead class="text-center fw-bold">
+            <tr><th colspan="2">Ketidakhadiran (Absensi)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td width="60%">Sakit</td><td class="text-center font-mono" id="lblSakit">0 hari</td></tr>
+            <tr><td>Izin</td><td class="text-center font-mono" id="lblIzin">0 hari</td></tr>
+            <tr><td>Tanpa Keterangan (Alpa)</td><td class="text-center font-mono" id="lblAlpa">0 hari</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="col-7">
+        <table class="table table-bordered tabel-rapor w-100" style="height: 115px;">
+          <thead class="text-center fw-bold">
+            <tr><th>Catatan Wali Kelas</th></tr>
+          </thead>
+          <tbody>
+            <tr><td id="lblCatatan" style="height: 80px; font-style: italic; vertical-align: top;">-</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="row mt-4">
+      <div class="col-12">
+        <div id="box-peringkat">
+        <table class="table table-bordered sm-text mb-2 text-center">
+          <thead class="fw-bold">
+            <tr>
+              <th width="50%">Peringkat Kelas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span id="txt_peringkat" class="fw-bold fs-6 font-mono">-</span></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div id="box-kenaikan-kelas" class="border p-3 mb-4 d-none" style="background-color: var(--gold-soft); border-color: var(--ink) !important;">
+          <h5 class="fw-bold mb-2" style="font-size: 14px; color: var(--ink);">Keterangan Kenaikan Kelas:</h5>
+          <p class="mb-0" style="font-size: 14px;">
+            Berdasarkan kriteria kenaikan kelas yang berlaku di SMP Nurul Abror Al-Robbaniyin, siswa yang bersangkutan dinyatakan:
+            <br>
+            <strong id="txt_kenaikan" style="font-size: 16px; color: var(--ink);">-</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div style="page-break-inside: avoid; margin-top: 50px;" class="container">
+
+      <div class="row text-center align-items-end mb-5">
+        <div class="col-6 text-start" style="padding-left: 25px;">
+          <p class="mb-5 text-center" style="max-width: 250px;">Orang Tua / Wali Siswa,</p>
+          <br>
+          <p class="fw-bold text-decoration-underline mb-0 text-center" style="max-width: 250px;" id="lblNamaOrtu">...................................</p>
+        </div>
+
+        <div class="col-6 text-end" style="padding-right: 25px;">
+          <div class="d-inline-block text-center">
+            <p class="mb-2">Wongsorejo, <span id="lbl_tanggal_cetak">........................</span><br>Wali Kelas,</p>
+            <div style="height: 70px;" class="d-flex align-items-center justify-content-center">
+              <img id="img_ttd_wali" src="" alt="TTD Wali" style="max-height: 70px; display: none;">
+            </div>
+            <p class="fw-bold text-decoration-underline mb-0" id="lblNamaWali">...................................</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-100 clearfix"></div>
+
+      <div class="row text-center justify-content-center mt-5">
+        <div class="col-8 mx-auto">
+          <div id="box-ttd-kepsek" class="d-none">
+            <p class="mb-2">Mengetahui,<br>Kepala Sekolah SMP Nurul Abror Al-Robbaniyin</p>
+            <div style="height: 70px;" class="d-flex align-items-center justify-content-center">
+              <img id="img_ttd_kepsek" src="" alt="TTD Kepsek" style="max-height: 70px; display: none;">
+            </div>
+            <p class="fw-bold text-decoration-underline mb-0" id="lblNamaKepsek">-</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <script>
+    // 🆕 Pengganti alert(): banner inline (lebih pas untuk halaman cetak, tidak
+    // mengganggu proses print/PDF seperti popup alert biasa)
+    function tampilkanCatatan(pesan, jenis) {
+      const el = document.getElementById("banner-catatan");
+      el.textContent = pesan;
+      el.className = jenis === "error" ? "error" : "info";
+    }
+
+    // ==========================================================
+    // DETEKSI PARAMETER AMAN & TOLERAN (ANTI PARAMETER TIDAK VALID)
+    // ==========================================================
+    const urlParams = new URLSearchParams(window.location.search);
+
+    const kelasSiswa = "<?= kelasSiswa ?>";
+    const noInduk = "<?= noInduk ?>";
+    const semesterPilih = "<?= semesterPilih ?>";
+    const tahunPilih = "<?= tahunPilih ?>";
+
+    window.addEventListener("DOMContentLoaded", () => {
+        console.log("Parameter Diterima -> Kelas:", kelasSiswa, " | No Induk:", noInduk);
+
+        if (!noInduk || !kelasSiswa) {
+            tampilkanCatatan("⚠️ Parameter cetak rapor tidak valid (Kelas: " + kelasSiswa + ", No Induk: " + noInduk + "). Silakan tutup tab ini dan klik ulang tombol cetak.", "error");
+            return;
+        }
+
+        google.script.run
+          .withSuccessHandler(res => {
+            if(!res.success) {
+                tampilkanCatatan("❌ Gagal memuat data dari Sheets: " + res.message, "error");
+                return;
+            }
+
+            document.getElementById("lblNama").innerText = res.identitas.nama;
+            document.getElementById("lblNis").innerText = res.identitas.noInduk + " / " + res.identitas.nisn;
+            document.getElementById("lblKelas").innerText = res.identitas.kelas;
+            document.getElementById("lblNamaOrtu").innerText = res.identitas.namaOrangTua || "...................................";
+            document.getElementById("lblSakit").innerText = (res.absensi.sakit || 0) + " Hari";
+            document.getElementById("lblIzin").innerText = (res.absensi.izin || 0) + " Hari";
+            document.getElementById("lblAlpa").innerText = (res.absensi.alpa || 0) + " Hari";
+            document.getElementById("lblCatatan").innerText = res.catatanWali || "-";
+            document.getElementById("lblNamaWali").innerText = sessionStorage.getItem("nama") || "Wali Kelas";
+
+            document.getElementById("txt_tahun").innerText = res.identitas.tahunPelajaran;
+            document.getElementById("txt_semester").innerText = res.identitas.semester;
+            document.getElementById("txt_fase").innerText = res.identitas.fase;
+
+            document.getElementById("lblNamaWali").innerText = res.identitas.namaWali;
+
+            const imgWali = document.getElementById("img_ttd_wali");
+            if (res.identitas.ttdWali) {
+                imgWali.src = res.identitas.ttdWali;
+                imgWali.style.display = "block";
+            } else {
+                imgWali.style.display = "none";
+            }
+
+            if (document.getElementById("txt_peringkat")) {
+                const boxPeringkat = document.getElementById("box-peringkat");
+                if (res.identitas.ranking) {
+                    boxPeringkat.classList.remove("d-none");
+                    document.getElementById("txt_peringkat").innerText = res.identitas.ranking;
+                } else {
+                    boxPeringkat.classList.add("d-none");
+                }
+            }
+
+            const boxKenaikan = document.getElementById("box-kenaikan-kelas");
+            if (boxKenaikan) {
+                if (res.identitas.kenaikan) {
+                    boxKenaikan.classList.remove("d-none");
+                    document.getElementById("txt_kenaikan").innerText = res.identitas.kenaikan;
+                } else {
+                    boxKenaikan.classList.add("d-none");
+                }
+            }
+
+            const boxKepsek = document.getElementById("box-ttd-kepsek");
+            if (boxKepsek) {
+                if (res.identitas.semester.toLowerCase().includes("2") || res.identitas.semester.toLowerCase().includes("genap")) {
+                    boxKepsek.classList.remove("d-none");
+                    document.getElementById("lblNamaKepsek").innerText = res.identitas.namaKepsek;
+
+                    const imgKepsek = document.getElementById("img_ttd_kepsek");
+                    if (res.identitas.ttdKepsek) {
+                        imgKepsek.src = res.identitas.ttdKepsek;
+                        imgKepsek.style.display = "block";
+                    } else {
+                        imgKepsek.style.display = "none";
+                    }
+                } else {
+                    boxKepsek.classList.add("d-none");
+                }
+            }
+
+            if (res.identitas.tanggalRapor) {
+                document.getElementById("lbl_tanggal_cetak").innerText = res.identitas.tanggalRapor;
+            } else {
+                document.getElementById("lbl_tanggal_cetak").innerText = "22 Juni 2026";
+            }
+
+            const tbody = document.getElementById("tabelNilaiBody");
+            tbody.innerHTML = "";
+
+            if (!res.nilai || res.nilai.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted p-3">Belum ada data nilai mata pelajaran yang diinput.</td></tr>`;
+                return;
+            }
+
+            res.nilai.forEach((m, idx) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="text-center">${idx + 1}</td>
+                        <td class="fw-bold">${m.mapel.toUpperCase()}</td>
+                        <td class="text-center fw-bold nilai-akhir" style="font-size:16px;">${m.nilai}</td>
+                        <td style="font-size:12px; text-align:justify;">${m.capaian}</td>
+                    </tr>
+                `;
+            });
+
+          })
+          .withFailureHandler(err => {
+              tampilkanCatatan("❌ Hubungan komunikasi ke database terputus: " + err.message, "error");
+          })
+          .getStructureRaporSiswa(kelasSiswa, noInduk, null, semesterPilih, tahunPilih);
+    });
+
+    function aksiTutupHalaman() {
+        window.close();
+        setTimeout(function() {
+            tampilkanCatatan("Silakan tutup tab browser ini secara manual melalui tombol (X) di atas browser Anda.", "info");
+        }, 500);
+    }
+  </script>
+</body>
+</html>

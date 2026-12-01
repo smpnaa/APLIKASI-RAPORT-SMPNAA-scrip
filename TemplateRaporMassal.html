@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  :root {
+    --ink: #1E2A4A;
+    --gold-soft: #F3E4C4;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #fff;
+    color: #111827;
+    font-size: 13.5px;
+  }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; color-adjust: exact; }
+  .font-display { font-family: 'Sora', sans-serif; }
+  .font-mono { font-family: 'IBM Plex Mono', monospace; }
+
+  .kertas-rapor {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 20mm;
+    margin: auto;
+    background: white;
+    border: none;
+    box-sizing: border-box;
+  }
+
+  .tabel-rapor th, .tabel-rapor td {
+    border: 1px solid #000 !important;
+    padding: 6px 10px;
+    vertical-align: middle;
+  }
+  .tabel-rapor thead th { background: var(--gold-soft) !important; color: var(--ink); }
+
+  .tabel-info td { padding: 3px 5px; font-weight: 600; }
+
+  .garis-tebal { border-top: 3px solid var(--ink); margin-top: 5px; }
+  .nilai-akhir { color: var(--ink); font-family: 'IBM Plex Mono', monospace; }
+
+  .page-break { page-break-after: always; }
+  .no-print { display: none !important; }
+
+  @media print {
+    .kertas-rapor { padding: 8mm; width: 100%; min-height: auto; }
+  }
+
+  .toolbar-cetak {
+    max-width: 210mm; margin: 16px auto 0; padding: 0 4px;
+    display: flex; gap: 10px; justify-content: center;
+  }
+  .btn-toolbar { border-radius: 8px; font-weight: 600; padding: 10px 22px; border: none; background: var(--ink); color: #fff; }
+  .btn-toolbar:hover { background: #2B3A5C; color: #fff; }
+</style>
+</head>
+<body>
+
+  <? for (var i = 0; i < kumpulanRapor.length; i++) {
+       var r = kumpulanRapor[i];
+  ?>
+
+  <div class="kertas-rapor">
+    <div class="d-flex align-items-center justify-content-center border-bottom pb-3 mb-4">
+      <img src="https://lh3.googleusercontent.com/d/1tqe01ZuSqrlbrcy6wa7xzqAVvLyH8xQ3" alt="Logo Sekolah" style="width: 80px; height: 80px; margin-right: 20px;">
+      <div class="text-center text-uppercase fw-bold mb-4">
+        <h5 class="font-display" style="color: var(--ink);">RAPOR PESERTA DIDIK <br> SMP NURUL ABROR AL-ROBBANIYIN</h5>
+        <p class="mb-0 text-muted">Alasbuluh Wongsorejo Banyuwangi</p>
+      </div>
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-6">
+        <table class="tabel-info w-100">
+          <tr><td width="35%">Nama Siswa</td><td width="5%">:</td><td><?= r.identitas.nama ?></td></tr>
+          <tr><td>No. Induk / NISN</td><td>:</td><td class="font-mono"><?= r.identitas.noInduk ?> / <?= r.identitas.nisn ?></td></tr>
+        </table>
+      </div>
+      <div class="col-6">
+        <table class="tabel-info w-100">
+          <tr><td width="40%">Kelas</td><td width="5%">:</td><td><?= r.identitas.kelas ?></td></tr>
+          <tr><td>Fase / Semester</td><td>:</td><td><?= r.identitas.fase ?> / <?= r.identitas.semester ?></td></tr>
+          <tr><td>Tahun Pelajaran</td><td>:</td><td><?= r.identitas.tahunPelajaran ?></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="garis-tebal mb-3"></div>
+
+    <table class="table table-bordered tabel-rapor w-100">
+      <thead class="text-center fw-bold">
+        <tr>
+          <th width="5%">No</th>
+          <th width="30%">Mata Pelajaran</th>
+          <th width="15%">Nilai Akhir (NR)</th>
+          <th width="50%">Capaian Kompetensi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <? if (!r.nilai || r.nilai.length === 0) { ?>
+        <tr><td colspan="4" class="text-center text-muted p-3">Belum ada data nilai mata pelajaran yang diinput.</td></tr>
+        <? } else { ?>
+          <? for (var j = 0; j < r.nilai.length; j++) {
+               var m = r.nilai[j];
+          ?>
+          <tr>
+            <td class="text-center"><?= j + 1 ?></td>
+            <td class="fw-bold"><?= String(m.mapel).toUpperCase() ?></td>
+            <td class="text-center fw-bold nilai-akhir" style="font-size:16px;"><?= m.nilai ?></td>
+            <td style="font-size:12px; text-align:justify;"><?= m.capaian ?></td>
+          </tr>
+          <? } ?>
+        <? } ?>
+      </tbody>
+    </table>
+
+    <div class="row mt-4">
+      <div class="col-5">
+        <table class="table table-bordered tabel-rapor w-100">
+          <thead class="text-center fw-bold">
+            <tr><th colspan="2">Ketidakhadiran (Absensi)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td width="60%">Sakit</td><td class="text-center font-mono"><?= (r.absensi && r.absensi.sakit) || 0 ?> Hari</td></tr>
+            <tr><td>Izin</td><td class="text-center font-mono"><?= (r.absensi && r.absensi.izin) || 0 ?> Hari</td></tr>
+            <tr><td>Tanpa Keterangan (Alpa)</td><td class="text-center font-mono"><?= (r.absensi && r.absensi.alpa) || 0 ?> Hari</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="col-7">
+        <table class="table table-bordered tabel-rapor w-100" style="height: 115px;">
+          <thead class="text-center fw-bold">
+            <tr><th>Catatan Wali Kelas</th></tr>
+          </thead>
+          <tbody>
+            <tr><td style="height: 80px; font-style: italic; vertical-align: top;"><?= r.catatanWali || "-" ?></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="row mt-4">
+      <div class="col-12">
+        <? if (r.identitas.ranking) { ?>
+        <table class="table table-bordered sm-text mb-2 text-center">
+          <thead class="fw-bold">
+            <tr>
+              <th width="50%">Peringkat / Rangking di Kelas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="fw-bold fs-6 font-mono"><?= r.identitas.ranking ?></span></td>
+            </tr>
+          </tbody>
+        </table>
+        <? } ?>
+
+        <? if (r.identitas.kenaikan) { ?>
+        <div class="border p-3 mb-4" style="background-color: var(--gold-soft); border-color: var(--ink) !important;">
+          <h5 class="fw-bold mb-2" style="font-size: 14px; color: var(--ink);">Keterangan Kenaikan Kelas:</h5>
+          <p class="mb-0" style="font-size: 14px;">
+            Berdasarkan kriteria kenaikan kelas yang berlaku di SMP Nurul Abror Al-Robbaniyin, siswa yang bersangkutan dinyatakan:
+            <br>
+            <strong style="font-size: 16px; color: var(--ink);"><?= r.identitas.kenaikan ?></strong>
+          </p>
+        </div>
+        <? } ?>
+      </div>
+    </div>
+
+    <div style="page-break-inside: avoid; margin-top: 50px;" class="container">
+
+      <div class="row text-center align-items-end mb-5">
+        <div class="col-6 text-start" style="padding-left: 50px;">
+          <p class="mb-5 text-center" style="max-width: 250px;">Orang Tua / Wali Siswa,</p>
+          <br>
+          <p class="fw-bold text-decoration-underline mb-0 text-center" style="max-width: 250px;"><?= r.identitas.namaOrangTua || "...................................." ?></p>
+        </div>
+
+        <div class="col-6 text-end" style="padding-right: 50px;">
+          <div class="d-inline-block text-center">
+            <p class="mb-2">Wongsorejo, <?= r.identitas.tanggalRapor || "22 Juni 2026" ?><br>Wali Kelas,</p>
+            <div style="height: 70px;" class="d-flex align-items-center justify-content-center">
+              <? if (r.identitas.ttdWali) { ?>
+              <img src="<?= r.identitas.ttdWali ?>" alt="TTD Wali" style="max-height: 70px;">
+              <? } ?>
+            </div>
+            <p class="fw-bold text-decoration-underline mb-0"><?= r.identitas.namaWali ?></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-100 clearfix"></div>
+
+      <? if (String(r.identitas.semester).toLowerCase().indexOf("2") !== -1 || String(r.identitas.semester).toLowerCase().indexOf("genap") !== -1) { ?>
+      <div class="row text-center justify-content-center mt-5">
+        <div class="col-8 mx-auto">
+          <div>
+            <p class="mb-2">Mengetahui,<br>Kepala Sekolah SMP Nurul Abror Al-Robbaniyin</p>
+            <div style="height: 70px;" class="d-flex align-items-center justify-content-center">
+              <? if (r.identitas.ttdKepsek) { ?>
+              <img src="<?= r.identitas.ttdKepsek ?>" alt="TTD Kepsek" style="max-height: 70px;">
+              <? } ?>
+            </div>
+            <p class="fw-bold text-decoration-underline mb-0"><?= r.identitas.namaKepsek ?></p>
+          </div>
+        </div>
+      </div>
+      <? } ?>
+
+    </div>
+  </div>
+
+  <? if (i < kumpulanRapor.length - 1) { ?>
+    <div class="page-break"></div>
+  <? } ?>
+
+  <? } ?>
+
+  <div class="toolbar-cetak no-print">
+    <button class="btn-toolbar" onclick="window.print()">
+      🖨️ Cetak Massal ke Kertas / Simpan PDF
+    </button>
+  </div>
+
+</body>
+</html>

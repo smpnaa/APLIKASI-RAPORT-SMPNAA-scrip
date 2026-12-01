@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Dashboard Admin | SMP Nurul Abror</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --ink: #1E2A4A;
+            --ink-soft: #2B3A5C;
+            --slate: #475569;
+            --paper: #F7F8FA;
+            --gold: #C9962C;
+            --gold-soft: #F3E4C4;
+            --border: #E2E8F0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--paper);
+            color: #334155;
+            overflow-x: hidden;
+        }
+
+        .font-display { font-family: 'Sora', sans-serif; }
+        .font-mono-cell { font-family: 'IBM Plex Mono', monospace; }
+
+        /* Sidebar */
+        .sidebar-nav {
+            width: 260px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--ink);
+            z-index: 999;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+        .sidebar-brand {
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+            color: #ffffff;
+            font-size: 1.02rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sidebar-brand i { color: var(--gold); font-size: 1.3rem; }
+        .sidebar-nav hr { border-color: rgba(255,255,255,0.12); }
+
+        .menu-item a {
+            display: flex;
+            align-items: center;
+            padding: 11px 14px;
+            color: rgba(255,255,255,0.65);
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 0.92rem;
+            transition: all 0.15s;
+            cursor: pointer;
+        }
+        .menu-item a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .menu-item a.active { background: var(--gold); color: var(--ink) !important; font-weight: 600; }
+        .menu-item a i { margin-right: 12px; font-size: 1.05rem; }
+
+        .main-wrapper {
+            margin-left: 260px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .header-bar-custom {
+            background-color: #ffffff;
+            padding: 15px 30px;
+            border-radius: 10px;
+            box-shadow: 0px 10px 30px rgba(30, 42, 74, 0.03);
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .card-custom {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: 0px 10px 30px rgba(30, 42, 74, 0.02);
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .btn-logout {
+            background-color: #DC2626;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 14px;
+            font-weight: 500;
+        }
+        .btn-logout:hover { background-color: #b91c1c; color: white; }
+
+        .btn-ink { background: var(--ink); border-color: var(--ink); color: #fff; }
+        .btn-ink:hover { background: var(--ink-soft); border-color: var(--ink-soft); color: #fff; }
+
+        .table-responsive-custom { margin-top: 10px; }
+
+        .status-complete {
+            color: #16a34a; font-weight: bold; background-color: #dcfce7;
+            padding: 4px 10px; border-radius: 6px; font-size: 13px;
+        }
+        .status-pending {
+            color: #d97706; font-weight: bold; background-color: #fef3c7;
+            padding: 4px 10px; border-radius: 6px; font-size: 13px;
+        }
+        .table thead th {
+            background-color: var(--ink);
+            color: white;
+            vertical-align: middle;
+            font-weight: 600;
+            border: none;
+        }
+
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+
+        @media (max-width: 991px) {
+            .sidebar-nav { width: 100%; height: auto; position: relative; padding: 15px; }
+            .main-wrapper { margin-left: 0; padding: 15px; }
+        }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
+            integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg=="
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"></script>
+</head>
+<body>
+
+<div class="sidebar-nav">
+    <div class="sidebar-brand mb-4">
+        <i class="bi bi-speedometer2"></i>
+        <span>SMP Nurul Abror</span>
+    </div>
+    <hr>
+    <ul class="list-unstyled">
+        <li class="menu-item">
+            <a id="menu-monitoring" class="active" onclick="switchSection('section-monitoring', this)">
+                <i class="bi bi-pie-chart-fill"></i> Monitoring & Grafik
+            </a>
+        </li>
+        <li class="menu-item">
+            <a id="menu-cetak" onclick="switchSection('section-cetak', this)">
+                <i class="bi bi-file-earmark-pdf-fill"></i> Pusat Cetak Rapor
+            </a>
+        </li>
+        <li class="menu-item">
+            <a id="menu-riwayat" onclick="switchSection('section-riwayat', this)">
+                <i class="bi bi-clock-history"></i> Riwayat Nilai Siswa
+            </a>
+        </li>
+        <li class="menu-item">
+            <a id="menu-susulan" onclick="switchSection('section-susulan', this)">
+                <i class="bi bi-flag-fill"></i> Ujian Susulan
+            </a>
+        </li>
+        <li class="menu-item">
+            <a id="menu-user" onclick="switchSection('section-user', this)">
+                <i class="bi bi-people-fill"></i> Manajemen Pengguna
+            </a>
+        </li>
+        <li class="menu-item">
+            <a id="menu-arsip" onclick="switchSection('section-arsip', this)">
+                <i class="bi bi-archive-fill"></i> Arsip Semester
+            </a>
+        </li>
+    </ul>
+</div>
+
+<div class="main-wrapper">
+
+    <div class="d-flex justify-content-between align-items-center header-bar-custom">
+        <h4 class="mb-0 fw-bold font-display" id="txt-judul-halaman" style="font-size: 1.25rem; color: var(--ink);">
+            📊 Dashboard Admin - Monitoring Input Nilai
+        </h4>
+        <button onclick="logout()" class="btn btn-logout btn-sm d-flex align-items-center gap-2">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </button>
+    </div>
+
+    <!-- ============================ MONITORING ============================ -->
+    <div id="section-monitoring" class="content-section active">
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card card-custom p-3 h-100">
+                    <h4 class="card-title fw-bold mb-3 font-display" style="font-size: 1.05rem; color: var(--ink);">Grafik Jumlah Guru per Kelas</h4>
+                    <div id="grafikKelas" style="width: 100%; height: 350px;"></div>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="card card-custom p-4 h-100 d-flex flex-column justify-content-center align-items-center text-center bg-white">
+                    <div class="rounded-circle p-3 mb-3" style="background: var(--gold-soft); color: var(--ink);">
+                        <i class="bi bi-info-circle-fill" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 class="text-secondary fw-bold font-display" style="font-size: 1.05rem;">Ringkasan Statistik</h4>
+                    <p class="text-muted small px-3">Gunakan area ini untuk menampilkan Total Guru, Total Kelas, Persentase Selesai, dll. (Memerlukan fungsi GAS tambahan).</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-custom p-3 mb-4">
+            <h4 class="card-title fw-bold mb-3 font-display" style="font-size: 1.05rem; color: var(--ink);">
+                📋 Status Kelengkapan Nilai (TP1, TP2, TP3)
+            </h4>
+            <div id="tabelGuru" class="table-responsive-custom">
+                <p class="text-center text-muted">Memuat data aktivitas guru...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================ CETAK RAPOR ============================ -->
+    <div id="section-cetak" class="content-section">
+        <div class="card card-custom p-4 mb-4 border-start border-4" style="border-color: var(--ink) !important;">
+            <h4 class="card-title fw-bold mb-3 font-display" style="font-size: 1.05rem; color: var(--ink);">🛠️ Pusat Cetak Rapor Seluruh Kelas</h4>
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small">1. Pilih Kelas Target:</label>
+                    <select id="admin-pilih-kelas" class="form-select form-select-lg" style="font-size:1rem;" onchange="adminMuatDaftarSiswa()">
+                        <option value="" disabled selected>--- Pilih Kelas ---</option>
+                        <option value="7Unggulan">Kelas 7Unggulan</option>
+                        <option value="7a">Kelas 7A</option>
+                        <option value="7b">Kelas 7B</option>
+                        <option value="7c">Kelas 7C</option>
+                        <option value="7d">Kelas 7D</option>
+                        <option value="8a">Kelas 8A</option>
+                        <option value="8b">Kelas 8B</option>
+                        <option value="8c">Kelas 8C</option>
+                        <option value="8d">Kelas 8D</option>
+                        <option value="8Unggulan">Kelas 8Unggulan</option>
+                        <option value="9a">Kelas 9A</option>
+                        <option value="9b">Kelas 9B</option>
+                        <option value="9c">Kelas 9C</option>
+                        <option value="9d">Kelas 9D</option>
+                        <option value="9e">Kelas 9E</option>
+                        <option value="9f">Kelas 9F</option>
+                        <option value="9g">Kelas 9G</option>
+                        <option value="9h">Kelas 9H</option>
+                        <option value="9Unggulan">Kelas 9Unggulan</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" class="btn btn-success fw-bold w-100 btn-lg" style="font-size:1rem;" id="btn-cetak-massal-admin" onclick="adminDownloadPdfMassal()">
+                        <i class="bi bi-file-earmark-pdf-fill"></i> Download PDF Rapor Satu Kelas (Massal)
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-3 align-items-end mt-1">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small">2. Semester:</label>
+                    <select id="admin-pilih-semester" class="form-select">
+                        <option value="1">Semester 1 (Ganjil)</option>
+                        <option value="2">Semester 2 (Genap)</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small">3. Tahun Ajaran:</label>
+                    <input type="text" id="admin-pilih-tahun" class="form-control" placeholder="2025/2026">
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted d-block">Defaultnya otomatis ke semester/tahun yang sedang aktif. Ganti kalau mau cetak ulang rapor semester lalu.</small>
+                </div>
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-ink fw-bold w-100" onclick="adminCetakLegger()">
+                        <i class="bi bi-table"></i> Cetak Legger Kelas Ini
+                    </button>
+                </div>
+            </div>
+
+            <div id="admin-area-tabel-siswa" class="mt-4 d-none">
+                <label class="form-label fw-bold small mb-2" style="color: var(--ink);">2. Daftar Siswa Kelas Terpilih (Cetak Satuan):</label>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th width="10%" class="text-center">No</th>
+                                <th width="25%" class="text-center">No Induk</th>
+                                <th width="45%">Nama Lengkap Siswa</th>
+                                <th width="20%" class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-body-tabel-siswa"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================ RIWAYAT NILAI SISWA (BARU) ============================ -->
+    <div id="section-riwayat" class="content-section">
+        <div class="card card-custom p-4 mb-4 border-start border-4" style="border-color: var(--ink) !important;">
+            <h4 class="card-title fw-bold mb-3 font-display" style="font-size: 1.05rem; color: var(--ink);">🕘 Riwayat Nilai Siswa</h4>
+            <p class="text-muted small">Cari riwayat nilai siswa dari semester ke semester — termasuk siswa yang sudah mutasi/lulus (tidak lagi muncul di daftar kelas aktif).</p>
+            <div class="row g-2 align-items-end mb-3">
+                <div class="col-md-8">
+                    <label class="form-label fw-bold small">No Induk Siswa:</label>
+                    <input type="text" id="riwayat-no-induk" class="form-control form-control-lg font-mono-cell" placeholder="Contoh: 26746163722" onkeydown="if(event.keyCode===13) cariRiwayatSiswa()">
+                </div>
+                <div class="col-md-4">
+                    <button type="button" class="btn btn-ink btn-lg w-100 fw-bold" onclick="cariRiwayatSiswa()">
+                        <i class="bi bi-search"></i> Cari Riwayat
+                    </button>
+                </div>
+            </div>
+            <div id="riwayat-hasil"></div>
+        </div>
+    </div>
+
+    <!-- ============================ UJIAN SUSULAN ============================ -->
+    <div id="section-susulan" class="content-section">
+        <div class="card card-custom p-4 mb-4 border-start border-4" style="border-color: var(--ink) !important;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h4 class="card-title fw-bold mb-0 font-display" style="font-size: 1.05rem; color: var(--ink);">🚩 Siswa Menunggu Ujian Susulan</h4>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="muatDaftarSusulan()">
+                    <i class="bi bi-arrow-repeat"></i> Muat Ulang
+                </button>
+            </div>
+            <p class="text-muted small">
+                Daftar ini muncul otomatis begitu guru menandai siswa "tidak ikut ujian" di menu Input Nilai — tidak perlu menunggu laporan manual.
+                Atur tenggat waktu susulan di kolom "Batas Waktu". Kalau tenggat lewat dan nilai belum diisi, statusnya berubah jadi <strong>Terlambat</strong> (sistem tidak mengubah nilai apa pun secara otomatis — keputusan lanjutan tetap di tangan Admin/sekolah).
+            </p>
+            <div id="susulan-hasil"><p class="text-center text-muted p-3">Klik "Muat Ulang" untuk melihat daftar terbaru.</p></div>
+        </div>
+    </div>
+
+    <!-- ============================ MANAJEMEN PENGGUNA ============================ -->
+    <div id="section-user" class="content-section">
+        <div class="card card-custom p-3 mb-4">
+            <h4 class="card-title fw-bold mb-3 font-display" style="font-size: 1.05rem; color: var(--ink);">👥 Manajemen Data Pengguna</h4>
+            <div class="d-flex justify-content-start gap-2 mb-3">
+                <button onclick="openUserModal('add')" class="btn btn-ink btn-sm w-auto px-3 py-2 fw-semibold">
+                    <i class="bi bi-person-plus-fill"></i> Tambah Pengguna Baru
+                </button>
+                <button onclick="prepareAndPrintLoginCards()" class="btn btn-dark btn-sm w-auto px-3 py-2 fw-semibold">
+                    <i class="bi bi-printer"></i> Cetak Kartu Login (PDF)
+                </button>
+            </div>
+            <div id="tabelUser" class="table-responsive-custom">
+                <p class="text-center text-muted">Memuat data pengguna...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================ ARSIP SEMESTER ============================ -->
+    <div id="section-arsip" class="content-section">
+        <div class="card card-custom p-4 mb-4 border-start border-4" style="border-color: var(--ink) !important;">
+            <h4 class="card-title fw-bold mb-3 font-display" style="font-size: 1.05rem; color: var(--ink);">⚙️ Atur Semester Aktif</h4>
+            <p class="text-muted small">
+                Ini yang menentukan nilai baru yang diisi guru tercatat sebagai semester berapa. Ganti di sini setiap mulai semester baru — tidak perlu lagi edit langsung ke sheet SETTING_PREDIKAT.
+            </p>
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small">Semester Aktif:</label>
+                    <select id="set-semester-aktif" class="form-select">
+                        <option value="1">Semester 1 (Ganjil)</option>
+                        <option value="2">Semester 2 (Genap)</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small">Tahun Ajaran Aktif:</label>
+                    <input type="text" id="set-tahun-aktif" class="form-control" placeholder="2025/2026">
+                </div>
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-ink fw-bold w-100" onclick="simpanSemesterAktifSekarang()">
+                        <i class="bi bi-check-circle-fill"></i> Simpan Semester Aktif
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-custom p-4 mb-4 border-start border-danger border-4">
+            <h4 class="card-title text-danger fw-bold mb-3 font-display" style="font-size: 1.05rem;">📦 Arsip Semester</h4>
+            <p class="text-muted small">
+                Gunakan ini <strong>setelah</strong> semua rapor semester berjalan sudah dicetak dan aman.
+                Data nilai &amp; absensi semester ini akan dipindahkan ke sheet arsip, lalu tabel kerja dikosongkan untuk semester baru.
+            </p>
+            <button type="button" class="btn btn-danger fw-bold" onclick="jalankanArsipSemester()">
+                <i class="bi bi-archive-fill"></i> Arsipkan Semester Ini
+            </button>
+        </div>
+    </div>
+
+
+</div>
+
+<!-- Modal Tambah/Edit Pengguna -->
+<div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background: var(--ink); color: #fff;">
+                <h5 class="modal-title font-display" id="userModalLabel">Tambah/Edit Pengguna</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="userForm">
+                    <input type="hidden" id="rowIndex">
+                    <div class="mb-3">
+                        <label for="f_username" class="form-label">Username (Wajib):</label>
+                        <input type="text" class="form-control" id="f_username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="f_password" class="form-label">Password (Wajib):</label>
+                        <input type="text" class="form-control" id="f_password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="f_nama" class="form-label">Nama Lengkap (Wajib):</label>
+                        <input type="text" class="form-control" id="f_nama" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="f_role" class="form-label">Role:</label>
+                        <select class="form-select" id="f_role">
+                            <option value="Guru">Guru</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="f_mapel" class="form-label">Mapel (Isi jika Role Guru):</label>
+                        <input type="text" class="form-control" id="f_mapel">
+                    </div>
+                    <div class="mb-3">
+                        <label for="f_kelas" class="form-label">Kelas Diajar (Pisahkan dengan koma jika banyak):</label>
+                        <input type="text" class="form-control" id="f_kelas">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-success" onclick="saveUser()">Simpan Data</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🆕 Modal Preview Kelengkapan (dipakai sebelum cetak massal) -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: var(--ink); color: #fff;">
+                <h6 class="modal-title font-display fw-bold mb-0">Preview Kelengkapan Nilai</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="previewModalBody">-</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-success fw-bold" id="previewModalBtnLanjut">
+                    <i class="bi bi-file-earmark-pdf-fill"></i> Lanjutkan Cetak
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🆕 Modal konfirmasi umum (pengganti confirm()) -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: var(--ink); color: #fff;">
+                <h6 class="modal-title font-display fw-bold mb-0">Konfirmasi</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="confirmModalBody">-</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-danger" id="confirmModalBtnYa">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🆕 Toast (pengganti alert()) -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+    <div id="appToast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body fw-medium" id="appToastBody">-</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+<div id="loginCardContainer" style="position: absolute; left: -9999px; top: 0;"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+<script>
+    // ==========================================================
+    // 🆕 UTILITAS: toast (pengganti alert) & modal konfirmasi (pengganti confirm)
+    // ==========================================================
+    function tampilkanToast(pesan, jenis) {
+        const toastEl = document.getElementById("appToast");
+        const bodyEl = document.getElementById("appToastBody");
+        const warnaMap = {
+            success: "text-bg-success",
+            error: "text-bg-danger",
+            warning: "text-bg-warning",
+            info: "text-bg-primary"
+        };
+        toastEl.className = "toast align-items-center border-0 " + (warnaMap[jenis] || warnaMap.info);
+        bodyEl.textContent = pesan;
+        const toast = bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 4000 });
+        toast.show();
+    }
+
+    function tampilkanKonfirmasi(pesan, onConfirm) {
+        const modalEl = document.getElementById("confirmModal");
+        document.getElementById("confirmModalBody").textContent = pesan;
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        const btnYa = document.getElementById("confirmModalBtnYa");
+
+        const handler = () => {
+            modal.hide();
+            onConfirm();
+            btnYa.removeEventListener("click", handler);
+        };
+        btnYa.addEventListener("click", handler);
+        modal.show();
+    }
+
+    // 🔥 NAVIGASI TAB
+    function switchSection(sectionId, elemenMenu) {
+        const sections = document.querySelectorAll('.content-section');
+        sections.forEach(sec => sec.classList.remove('active'));
+        document.getElementById(sectionId).classList.add('active');
+
+        const menus = document.querySelectorAll('.menu-item a');
+        menus.forEach(m => m.classList.remove('active'));
+        elemenMenu.classList.add('active');
+
+        const txtJudul = document.getElementById('txt-judul-halaman');
+        if (sectionId === 'section-monitoring') txtJudul.innerHTML = "📊 Dashboard Admin - Monitoring Input Nilai";
+        if (sectionId === 'section-cetak') txtJudul.innerHTML = "🛠️ Pusat Cetak Rapor Seluruh Kelas";
+        if (sectionId === 'section-riwayat') txtJudul.innerHTML = "🕘 Riwayat Nilai Siswa";
+        if (sectionId === 'section-susulan') txtJudul.innerHTML = "🚩 Ujian Susulan";
+        if (sectionId === 'section-user') txtJudul.innerHTML = "👥 Manajemen Data Pengguna";
+        if (sectionId === 'section-arsip') txtJudul.innerHTML = "📦 Arsip Semester";
+    }
+
+    // --- GRAFIK GOOGLE ---
+    google.charts.load('current', {'packages':['corechart']});
+    google.charts.setOnLoadCallback(loadGrafikGuru);
+
+    function loadGrafikGuru() {
+        google.script.run.withSuccessHandler(function(data){
+            if (!data || data.length < 2) {
+                document.getElementById('grafikKelas').innerHTML = '<p class="text-center text-danger">Tidak ada data guru yang tersedia untuk grafik.</p>';
+                return;
+            }
+            const chartData = google.visualization.arrayToDataTable(data);
+            const options = {
+                title: 'Distribusi Penugasan Guru per Kelas',
+                legend: { position: 'none' },
+                hAxis: { title: 'Kelas' },
+                vAxis: { title: 'Jumlah Guru', minValue: 0, format: '0' },
+                colors: ['#1E2A4A'],
+                chartArea: { width: '80%', height: '75%' }
+            };
+            const chart = new google.visualization.ColumnChart(document.getElementById('grafikKelas'));
+            chart.draw(chartData, options);
+        }).getGrafikGuruPerKelas();
+    }
+
+    function formatStatus(status) {
+        const s = String(status).toUpperCase().trim();
+        if (s === 'SELESAI' || s === 'LENGKAP') {
+            return `<span class="status-complete">✅ ${status}</span>`;
+        } else if (s === 'PENDING' || s === 'BELUM') {
+            return `<span class="status-pending">⚠️ ${status}</span>`;
+        } else {
+            return status;
+        }
+    }
+
+    // --- STATUS KELENGKAPAN NILAI PER GURU ---
+    google.script.run.withSuccessHandler(function(data) {
+        let html = `
+            <table class="table table-hover table-bordered align-middle" style="font-size: 0.95rem;">
+                <thead class="table-light">
+                    <tr>
+                        <th width="8%" class="text-center">No</th>
+                        <th>Nama Guru</th>
+                        <th>Username</th>
+                        <th>Mata Pelajaran</th>
+                        <th width="30%">Status Kelengkapan Nilai (TP1, TP2, TP3)</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+        let jumlahGuru = 0;
+        let usernameMuncul = [];
+
+        data.forEach((g) => {
+            if (!usernameMuncul.includes(g.username)) {
+                usernameMuncul.push(g.username);
+                jumlahGuru++;
+
+                html += `<tr>
+                    <td class="text-center fw-medium">${jumlahGuru}</td>
+                    <td class="fw-semibold text-dark">${g.nama}</td>
+                    <td><code>${g.username}</code></td>
+                    <td>${g.mapel || '-'}</td>
+                    <td class="small">${g.status || '-'}</td>
+                </tr>`;
+            }
+        });
+
+        if (jumlahGuru === 0) {
+            html += `<tr><td colspan="5" class="text-center text-muted p-4">Belum ada data guru terdaftar.</td></tr>`;
+        }
+
+        html += '</tbody></table>';
+        document.getElementById("tabelGuru").innerHTML = html;
+    }).getDataGuruAdmin();
+
+    // --- MANAJEMEN USER (CRUD) ---
+    function loadUserData() {
+        document.getElementById("tabelUser").innerHTML = '<p class="text-center text-info">Memuat data pengguna...</p>';
+        google.script.run.withSuccessHandler(displayUserData).getUserData();
+    }
+
+    function displayUserData(data) {
+        const header = data.header;
+        const users = data.users;
+
+        const noIndex = header.indexOf("No");
+        const namaIndex = header.indexOf("Nama Guru");
+        const userIndex = header.indexOf("Username");
+        const mapelIndex = header.indexOf("Mata Pelajaran");
+        const kelasIndex = header.indexOf("Kelas Yang Diampu");
+        const roleIndex = header.indexOf("Role");
+
+        let html = '<table class="table table-striped table-hover table-bordered table-sm"><thead><tr><th>No. Urut</th><th>Nama Guru</th><th>Username</th><th>Role</th><th>Mata Pelajaran</th><th>Kelas Diajar</th><th>Aksi</th></tr></thead><tbody>';
+
+        users.forEach((user, i) => {
+            const rowIndex = i + 2;
+            html += `<tr>
+                <td class="align-middle font-mono-cell">${user[noIndex] || (i + 1)}</td>
+                <td class="align-middle">${user[namaIndex] ?? ''}</td>
+                <td class="align-middle"><code>${user[userIndex] ?? ''}</code></td>
+                <td class="align-middle">${user[roleIndex] ?? ''}</td>
+                <td class="align-middle">${user[mapelIndex] ?? ''}</td>
+                <td class="align-middle">${user[kelasIndex] ?? ''}</td>
+                <td class="align-middle">
+                    <button class="btn btn-sm btn-warning me-2" onclick="openUserModal('edit', ${rowIndex})">Edit</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteUser(${rowIndex})">Hapus</button>
+                </td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        document.getElementById("tabelUser").innerHTML = html;
+    }
+
+    function openUserModal(mode, rowIndex) {
+        const modal = new bootstrap.Modal(document.getElementById('userModal'));
+        const form = document.getElementById('userForm');
+        form.reset();
+        document.getElementById('rowIndex').value = rowIndex || '';
+        document.getElementById('userModalLabel').innerText = (mode === 'add') ? 'Tambah Pengguna Baru' : 'Edit Pengguna';
+
+        if (mode === 'edit') {
+            google.script.run.withSuccessHandler(fillUserForm).getUserDataByRow(rowIndex);
+        }
+        modal.show();
+    }
+
+    function fillUserForm(userData) {
+        if (!userData || userData.length === 0) return;
+        document.getElementById('f_username').value = userData[2] ?? '';
+        document.getElementById('f_password').value = userData[3] ?? '';
+        document.getElementById('f_nama').value = userData[1] ?? '';
+        document.getElementById('f_role').value = userData[6] ?? 'Guru';
+        document.getElementById('f_mapel').value = userData[4] ?? '';
+        document.getElementById('f_kelas').value = userData[5] ?? '';
+    }
+
+    function saveUser() {
+        const rowIndex = document.getElementById('rowIndex').value;
+        const username = document.getElementById('f_username').value.trim();
+        const password = document.getElementById('f_password').value.trim();
+        const nama = document.getElementById('f_nama').value.trim();
+        const role = document.getElementById('f_role').value;
+        const mapel = document.getElementById('f_mapel').value.trim();
+        const kelas = document.getElementById('f_kelas').value.trim();
+
+        if (!username || !password || !nama) {
+            tampilkanToast("Username, Password, dan Nama Lengkap wajib diisi.", "warning");
+            return;
+        }
+
+        const userData = [username, password, nama, role, mapel, kelas];
+        const successHandler = (result) => {
+            tampilkanToast(result, "success");
+            bootstrap.Modal.getInstance(document.getElementById('userModal')).hide();
+            loadUserData();
+        };
+
+        if (rowIndex) {
+            google.script.run.withSuccessHandler(successHandler).editUser(rowIndex, userData);
+        } else {
+            google.script.run.withSuccessHandler(successHandler).addUser(userData);
+        }
+    }
+
+    function deleteUser(rowIndex) {
+        tampilkanKonfirmasi("Apakah Anda yakin ingin menghapus pengguna di baris " + rowIndex + "?", () => {
+            google.script.run.withSuccessHandler((result) => {
+                tampilkanToast(result, "success");
+                loadUserData();
+            }).deleteUser(rowIndex);
+        });
+    }
+
+    loadUserData();
+
+    function logout() {
+        sessionStorage.clear();
+        google.script.run.withSuccessHandler(function(html) {
+            document.open();
+            document.write(html);
+            document.close();
+        }).loadLogin();
+    }
+
+    // --- CETAK KARTU LOGIN ---
+    function createLoginCardHTML(user) {
+        const cardStyle = `border: 2px solid #1E2A4A; width: 300px; height: 150px; padding: 10px; margin: 15px; display: inline-block; box-shadow: 0 4px 8px rgba(0,0,0,0.1); background-color: #ffffff; font-family: Arial, sans-serif; font-size: 12px; page-break-inside: avoid;`;
+        return `
+            <div style="${cardStyle}">
+                <h5 style="color:#1E2A4A; margin-top:0; font-size:14px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">🔑 Kartu Login ${user.Role}</h5>
+                <p style="margin: 3px 0;"><strong>Nama:</strong> ${user['Nama Guru']}</p>
+                <p style="margin: 3px 0;"><strong>Username:</strong> <span style="font-weight: bold; color: #dc3545;">${user.Username}</span></p>
+                <p style="margin: 3px 0;"><strong>Password:</strong> <span style="font-weight: bold; color: #28a745;">${user.Password}</span></p>
+                <p style="margin: 3px 0;"><strong>Mapel:</strong> ${user['Mata Pelajaran']}</p>
+            </div>`;
+    }
+
+    function prepareAndPrintLoginCards() {
+        google.script.run.withSuccessHandler(generateLoginCardPDF).getUserData();
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        loadGrafikGuru();
+        // 🆕 Prefill Semester & Tahun Ajaran dengan nilai yang sedang aktif
+        // (dipakai baik untuk dropdown pilih-cetak, maupun panel Atur Semester Aktif)
+        google.script.run.withSuccessHandler(res => {
+            if (res && res.semester) {
+                const semesterBersih = String(res.semester).replace(/[^0-9]/g, '') || "1";
+                document.getElementById("admin-pilih-semester").value = semesterBersih;
+                if (document.getElementById("set-semester-aktif")) document.getElementById("set-semester-aktif").value = semesterBersih;
+            }
+            if (res && res.tahun) {
+                document.getElementById("admin-pilih-tahun").value = res.tahun;
+                if (document.getElementById("set-tahun-aktif")) document.getElementById("set-tahun-aktif").value = res.tahun;
+            }
+        }).ambilSemesterTahunAktif();
+    });
+
+    // 🆕 BARU — simpan semester & tahun ajaran AKTIF (bukan cuma untuk cetak,
+    // tapi menentukan nilai baru guru tercatat sebagai semester berapa)
+    function simpanSemesterAktifSekarang() {
+        const semester = document.getElementById("set-semester-aktif").value;
+        const tahun = document.getElementById("set-tahun-aktif").value.trim();
+
+        if (!tahun) {
+            tampilkanToast("Isi Tahun Ajaran terlebih dahulu (contoh: 2025/2026).", "warning");
+            return;
+        }
+
+        tampilkanKonfirmasi(`Yakin ingin mengubah semester aktif menjadi Semester ${semester}, Tahun Ajaran ${tahun}? Nilai baru yang diisi guru setelah ini akan tercatat sebagai semester tersebut.`, () => {
+            google.script.run
+                .withSuccessHandler(msg => tampilkanToast(msg, "success"))
+                .withFailureHandler(err => tampilkanToast("Gagal: " + err.message, "error"))
+                .simpanSemesterAktif(semester, tahun);
+        });
+    }
+
+    function generateLoginCardPDF(data) {
+        const users = data.users;
+        const header = data.header;
+        const container = document.getElementById('loginCardContainer');
+        container.innerHTML = '';
+
+        const headerMap = {};
+        header.forEach((h, i) => headerMap[h] = i);
+        let allCardsHTML = '';
+
+        users.forEach(userRow => {
+            const user = {
+                'Nama Guru': userRow[headerMap['Nama Guru']],
+                'Username': userRow[headerMap['Username']],
+                'Password': userRow[headerMap['Password']],
+                'Mata Pelajaran': userRow[headerMap['Mata Pelajaran']],
+                'Role': userRow[headerMap['Role']]
+            };
+            // 🆕 DIPERBAIKI — dulu cuma cocok kalau Role PERSIS "guru", padahal
+            // banyak guru rolenya gabungan (mis. "Guru,Walikelas") sehingga
+            // tidak pernah ikut kebuat kartunya. Sekarang cek kandungan kata
+            // "guru" di dalam Role, apa pun kombinasinya.
+            if (String(user.Role).toLowerCase().includes('guru')) {
+                allCardsHTML += createLoginCardHTML(user);
+            }
+        });
+
+        if (allCardsHTML === '') {
+            tampilkanToast('Tidak ada data Guru yang ditemukan untuk dibuatkan kartu login.', "warning");
+            return;
+        }
+
+        container.innerHTML = `<h3 style="text-align:center; padding: 20px;">Kartu Login Guru</h3>` + allCardsHTML;
+        const filename = `Kartu_Login_Guru_${new Date().toLocaleDateString()}.pdf`;
+
+        // 🆕 DIPERBAIKI — dulu pakai setTimeout(1 detik) untuk mengosongkan kartu,
+        // padahal html2pdf() itu proses asinkron. Kalau render PDF-nya belum
+        // selesai dalam 1 detik (misal guru banyak), isinya keburu dikosongkan
+        // duluan → hasil PDF jadi kosong. Sekarang baru dikosongkan SETELAH
+        // proses PDF benar-benar selesai (.then()).
+        // 🆕 DIPERBAIKI — html2canvas sering gagal menangkap elemen yang
+        // diposisikan di luar layar (left:-9999px), hasilnya kanvas kosong.
+        // Solusinya: pakai onclone untuk memaksa SALINAN dokumen (yang dipakai
+        // html2canvas merender) supaya kelihatan normal — halaman ASLI yang
+        // kamu lihat tetap tidak berubah sama sekali, tidak ada yang ke-flash.
+        html2pdf(container, {
+            margin: 10,
+            filename: filename,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: {
+                scale: 2,
+                logging: true,
+                dpi: 192,
+                letterRendering: true,
+                onclone: (clonedDoc) => {
+                    const clonedContainer = clonedDoc.getElementById('loginCardContainer');
+                    if (clonedContainer) {
+                        clonedContainer.style.position = 'static';
+                        clonedContainer.style.left = '0';
+                        clonedContainer.style.display = 'block';
+                    }
+                }
+            },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        }).then(() => {
+            container.innerHTML = '';
+        });
+    }
+
+    // --- AMBIL DAFTAR SISWA & AKSI CETAK RAPOR SATUAN ---
+    function adminMuatDaftarSiswa() {
+        var kelasTerpilih = document.getElementById("admin-pilih-kelas").value;
+        var areaTabel = document.getElementById("admin-area-tabel-siswa");
+        var tbody = document.getElementById("admin-body-tabel-siswa");
+
+        if (!kelasTerpilih) return;
+
+        areaTabel.classList.remove("d-none");
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center p-3"><div class="spinner-border spinner-border-sm" style="color: var(--ink);" role="status"></div> Memuat daftar siswa...</td></tr>';
+
+        google.script.run.withSuccessHandler(function(listSiswa) {
+            tbody.innerHTML = "";
+            if (!listSiswa || listSiswa.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted p-3">Tidak ada data siswa atau kelas belum siap.</td></tr>';
+                return;
+            }
+            listSiswa.forEach(function(siswa, index) {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="text-center">${index + 1}</td>
+                        <td class="text-center fw-bold font-mono-cell">${siswa.noInduk}</td>
+                        <td class="fw-medium">${siswa.nama}</td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-outline-danger btn-sm px-3" onclick="aksiCetakRaporSiswa('${kelasTerpilih}', '${siswa.noInduk}')">
+                                🖨️ Cetak Rapor
+                            </button>
+                        </td>
+                    </tr>`;
+            });
+        }).getDaftarSiswaPerKelas(kelasTerpilih);
+    }
+
+    function aksiCetakRaporSiswa(kelas, noInduk) {
+        if (!kelas || !noInduk) {
+            tampilkanToast("Data kelas atau No Induk tidak valid.", "error");
+            return;
+        }
+        // 🆕 Sertakan semester & tahun yang dipilih admin, supaya bisa cetak ulang
+        // rapor semester LALU, bukan cuma yang sedang aktif
+        const semesterPilih = document.getElementById("admin-pilih-semester").value;
+        const tahunPilih = document.getElementById("admin-pilih-tahun").value.trim();
+
+        google.script.run.withSuccessHandler(function(urlAplikasi) {
+            var urlCetak = urlAplikasi + "?page=cetak&kelas=" + encodeURIComponent(kelas) + "&nis=" + encodeURIComponent(noInduk)
+                + "&semester=" + encodeURIComponent(semesterPilih) + "&tahun=" + encodeURIComponent(tahunPilih);
+            window.open(urlCetak, '_blank');
+        }).getUrlAplikasiWeb();
+    }
+
+    // 🆕 DIUBAH — sebelum cetak massal, tampilkan preview kelengkapan nilai per mapel
+    // (dulu langsung confirm() polos, sekarang lewat previewKelengkapanKelas())
+    function adminDownloadPdfMassal() {
+        const selectKelas = document.getElementById("admin-pilih-kelas");
+        let kelasTarget = selectKelas ? selectKelas.value : "";
+
+        if (!kelasTarget) {
+            tampilkanToast("Silakan tentukan pilihan kelas yang ingin dicetak massal terlebih dahulu.", "warning");
+            return;
+        }
+
+        const previewBody = document.getElementById("previewModalBody");
+        previewBody.innerHTML = '<div class="text-center p-3"><div class="spinner-border" style="color: var(--ink);"></div></div>';
+        const previewModal = bootstrap.Modal.getOrCreateInstance(document.getElementById("previewModal"));
+        previewModal.show();
+
+        google.script.run.withSuccessHandler(res => {
+            if (!res.success) {
+                previewBody.innerHTML = `<p class="text-danger">${res.message}</p>`;
+                return;
+            }
+            let html = `<p class="small text-muted mb-2">Kelas <strong>${res.kelas.toUpperCase()}</strong> — ${res.totalSiswa} siswa</p>`;
+            html += '<table class="table table-sm table-bordered mb-2"><thead><tr><th>Mapel</th><th class="text-center">Terisi</th></tr></thead><tbody>';
+            res.ringkasan.forEach(r => {
+                const badge = r.lengkap
+                    ? '<span class="status-complete">✅ Lengkap</span>'
+                    : `<span class="status-pending">⚠️ ${r.terisi}/${r.total}</span>`;
+                html += `<tr><td>${r.mapel}</td><td class="text-center">${badge}</td></tr>`;
+            });
+            html += '</tbody></table>';
+            if (!res.semuaLengkap) {
+                html += '<p class="text-warning small mb-0"><i class="bi bi-exclamation-triangle-fill"></i> Ada mapel yang belum lengkap. Tetap bisa dilanjutkan, tapi rapor mungkin ada nilai kosong.</p>';
+            }
+            previewBody.innerHTML = html;
+        }).previewKelengkapanKelas(kelasTarget);
+
+        const btnLanjut = document.getElementById("previewModalBtnLanjut");
+        const handler = () => {
+            previewModal.hide();
+            prosesUnduhPdfMassal(kelasTarget);
+            btnLanjut.removeEventListener("click", handler);
+        };
+        btnLanjut.addEventListener("click", handler);
+    }
+
+    function prosesUnduhPdfMassal(kelasTarget) {
+        const tombol = document.getElementById("btn-cetak-massal-admin");
+        const teksAsli = tombol.innerHTML;
+        tombol.disabled = true;
+        tombol.innerHTML = `<span class="spinner-border spinner-border-sm"></span> Memproses PDF Kelas ${kelasTarget.toUpperCase()}...`;
+
+        // 🆕 Ambil semester & tahun yang dipilih admin (bukan cuma yang aktif)
+        const semesterPilih = document.getElementById("admin-pilih-semester").value;
+        const tahunPilih = document.getElementById("admin-pilih-tahun").value.trim();
+
+        const jendelaCetak = window.open("", "_blank");
+        if (jendelaCetak) {
+            jendelaCetak.document.write("<p style='font-family:Arial;text-align:center;margin-top:50px;'>Mohon tunggu, sedang mengumpulkan data rapor satu kelas...</p>");
+        }
+
+        google.script.run.withSuccessHandler(function(res) {
+            tombol.disabled = false;
+            tombol.innerHTML = teksAsli;
+
+            if (res.success && res.isHtmlOnly) {
+                if (jendelaCetak) {
+                    jendelaCetak.document.open();
+                    jendelaCetak.document.write(res.htmlData);
+                    jendelaCetak.document.close();
+                } else {
+                    tampilkanToast("Pop-up diblokir browser! Silakan izinkan pop-up untuk situs ini.", "warning");
+                }
+            } else {
+                if (jendelaCetak) jendelaCetak.close();
+                tampilkanToast("Gagal memproses cetak massal: " + (res.message || "Eror tidak diketahui."), "error");
+            }
+        })
+        .withFailureHandler(function(err) {
+            tombol.disabled = false;
+            tombol.innerHTML = teksAsli;
+            if (jendelaCetak) jendelaCetak.close();
+            tampilkanToast("Hubungan ke server terputus: " + err.message, "error");
+        })
+        .downloadPdfMassalSatuKelas(kelasTarget, semesterPilih, tahunPilih);
+    }
+
+    // 🆕 BARU — Cetak Legger (rekap nilai 1 kelas x 1 semester)
+    function adminCetakLegger() {
+        const kelasTarget = document.getElementById("admin-pilih-kelas").value;
+        const semesterPilih = document.getElementById("admin-pilih-semester").value;
+        const tahunPilih = document.getElementById("admin-pilih-tahun").value.trim();
+
+        if (!kelasTarget) {
+            tampilkanToast("Silakan pilih kelas terlebih dahulu.", "warning");
+            return;
+        }
+        if (!tahunPilih) {
+            tampilkanToast("Silakan isi Tahun Ajaran terlebih dahulu (contoh: 2025/2026).", "warning");
+            return;
+        }
+
+        const jendelaCetak = window.open("", "_blank");
+        if (jendelaCetak) {
+            jendelaCetak.document.write("<p style='font-family:Arial;text-align:center;margin-top:50px;'>Mohon tunggu, sedang menyusun legger...</p>");
+        }
+
+        google.script.run.withSuccessHandler(function(res) {
+            if (res.success && res.isHtmlOnly) {
+                if (jendelaCetak) {
+                    jendelaCetak.document.open();
+                    jendelaCetak.document.write(res.htmlData);
+                    jendelaCetak.document.close();
+                } else {
+                    tampilkanToast("Pop-up diblokir browser! Silakan izinkan pop-up untuk situs ini.", "warning");
+                }
+            } else {
+                if (jendelaCetak) jendelaCetak.close();
+                tampilkanToast(res.message || "Gagal membuat legger.", "error");
+            }
+        })
+        .withFailureHandler(function(err) {
+            if (jendelaCetak) jendelaCetak.close();
+            tampilkanToast("Hubungan ke server terputus: " + err.message, "error");
+        })
+        .cetakLegger(kelasTarget, semesterPilih, tahunPilih);
+    }
+
+    // 🆕 BARU — Riwayat Nilai Siswa (memakai ambilRiwayatNilaiSiswa dari Code.gs)
+    function cariRiwayatSiswa() {
+        const noInduk = document.getElementById("riwayat-no-induk").value.trim();
+        const hasilEl = document.getElementById("riwayat-hasil");
+        if (!noInduk) {
+            tampilkanToast("Masukkan No Induk siswa terlebih dahulu.", "warning");
+            return;
+        }
+        hasilEl.innerHTML = '<div class="text-center p-4"><div class="spinner-border" style="color: var(--ink);" role="status"></div></div>';
+
+        google.script.run.withSuccessHandler(res => {
+            if (!res.success) {
+                hasilEl.innerHTML = `<p class="text-danger">${res.message}</p>`;
+                return;
+            }
+            const semesterKeys = Object.keys(res.riwayat);
+            if (semesterKeys.length === 0) {
+                hasilEl.innerHTML = `<p class="text-muted">Belum ada riwayat nilai untuk ${res.nama} (${res.noInduk}).</p>`;
+                return;
+            }
+
+            const badgeStatus = res.statusSiswa === 'Aktif'
+                ? '<span class="badge bg-success">Aktif</span>'
+                : '<span class="badge bg-warning text-dark">Arsip (Mutasi/Lulus)</span>';
+
+            let html = `<h6 class="fw-bold mb-3">${res.nama} <span class="badge bg-secondary font-mono-cell">${res.noInduk}</span> ${badgeStatus}</h6>`;
+            semesterKeys.forEach(kunci => {
+                html += `<div class="mb-3"><div class="fw-bold small mb-1" style="color: var(--ink);">${kunci}</div>`;
+                html += `<table class="table table-sm table-bordered"><thead><tr><th>Mapel</th><th>Jenis</th><th class="text-center">Nilai</th></tr></thead><tbody>`;
+                res.riwayat[kunci].forEach(r => {
+                    html += `<tr><td>${r.mapel}</td><td>${r.jenis}</td><td class="text-center font-mono-cell">${r.nilai}</td></tr>`;
+                });
+                html += `</tbody></table></div>`;
+            });
+            hasilEl.innerHTML = html;
+        }).ambilRiwayatNilaiSiswa(noInduk);
+    }
+
+    // 🆕 BARU — UJIAN SUSULAN
+    function muatDaftarSusulan() {
+        const hasilEl = document.getElementById("susulan-hasil");
+        hasilEl.innerHTML = '<div class="text-center p-4"><div class="spinner-border" style="color: var(--ink);" role="status"></div></div>';
+
+        google.script.run.withSuccessHandler(daftar => {
+            if (!daftar || daftar.length === 0) {
+                hasilEl.innerHTML = '<div class="alert alert-success mb-0">✅ Tidak ada siswa yang sedang menunggu ujian susulan saat ini.</div>';
+                return;
+            }
+
+            const warnaStatus = {
+                "Terlambat": "bg-danger",
+                "Menunggu Susulan": "bg-warning text-dark",
+                "Menunggu Susulan (tenggat belum diatur)": "bg-secondary"
+            };
+
+            let html = `<div class="table-responsive"><table class="table table-hover table-bordered align-middle">
+                <thead class="table-dark text-center">
+                    <tr><th>Nama Siswa</th><th>Kelas</th><th>Mapel</th><th>TP</th><th>Ditandai Oleh</th><th width="18%">Batas Waktu Susulan</th><th>Status</th></tr>
+                </thead><tbody>`;
+
+            daftar.forEach((r, i) => {
+                const badge = warnaStatus[r.status] || "bg-secondary";
+                html += `<tr>
+                    <td class="fw-semibold">${r.nama}</td>
+                    <td class="text-center">${String(r.kelas).toUpperCase()}</td>
+                    <td>${r.mapel}</td>
+                    <td class="text-center fw-bold">${r.jenis}</td>
+                    <td class="small text-muted">${r.ditandaiOleh || '-'}</td>
+                    <td>
+                        <input type="date" class="form-control form-control-sm" id="tenggat-susulan-${i}" value="${r.tenggat}"
+                               onchange="simpanTenggatSusulan('${r.noInduk}', '${r.mapel}', '${r.jenis}', ${i})">
+                    </td>
+                    <td class="text-center"><span class="badge ${badge}">${r.status}</span></td>
+                </tr>`;
+            });
+
+            html += `</tbody></table></div>`;
+            hasilEl.innerHTML = html;
+        }).ambilDaftarMenungguSusulan();
+    }
+
+    function simpanTenggatSusulan(noInduk, mapel, jenis, index) {
+        const tenggatBaru = document.getElementById(`tenggat-susulan-${index}`).value;
+        if (!tenggatBaru) {
+            tampilkanToast("Tenggat waktu tidak boleh dikosongkan.", "warning");
+            return;
+        }
+
+        google.script.run.withSuccessHandler(resSemester => {
+            google.script.run
+                .withSuccessHandler(msg => {
+                    tampilkanToast(msg, "success");
+                    muatDaftarSusulan();
+                })
+                .withFailureHandler(err => tampilkanToast("Gagal: " + err.message, "error"))
+                .aturTenggatSusulan(noInduk, mapel, jenis, resSemester.semester, resSemester.tahun, tenggatBaru);
+        }).ambilSemesterTahunAktif();
+    }
+
+    // Muat daftar susulan otomatis saat menu ini pertama dibuka
+    document.addEventListener("DOMContentLoaded", function() {
+        const menuSusulan = document.getElementById("menu-susulan");
+        if (menuSusulan) {
+            menuSusulan.addEventListener("click", muatDaftarSusulan);
+        }
+    });
+
+    // --- ARSIP SEMESTER ---
+    function jalankanArsipSemester() {
+        tampilkanKonfirmasi("Yakin ingin mengarsipkan semester ini? Data NILAI & ABSENSI aktif akan dipindahkan ke sheet arsip dan dikosongkan.", () => {
+            google.script.run
+                .withSuccessHandler(msg => tampilkanToast(msg, "success"))
+                .withFailureHandler(err => tampilkanToast("Gagal: " + err.message, "error"))
+                .arsipkanSemester();
+        });
+    }
+</script>
+</body>
+</html>
